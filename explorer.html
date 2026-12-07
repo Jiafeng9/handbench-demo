@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline explorer · HandBench</title>
+<style>
+body {font:17px/1.55 system-ui;color:#241e20;background:#fcfbf8;margin:8vh auto;max-width:36rem;padding:0 1rem}
+h1 {font: bold 2.25rem Georgia,serif} a {color:#872039} button {font:inherit;margin:0.5rem 0}
+</style>
+<a href="index.html">HandBench</a><h1>Offline explorer</h1>
+<p>Save the complete explorer as one HTML file. Open it in your browser to explore all 61 tasks offline.</p>
+<button id="save">Download explorer</button><p role="status" id="status"></p>
+<script>
+const fileParts = ["offline/84e21d4ba48ee694ad9d30ad.bin", "offline/dc692d5b8e005c63767d2eda.bin", "offline/a4219ace6b707e644045a912.bin", "offline/1fef27b6ba61e4bd4b8256a7.bin", "offline/ce38ba70df88b85c077fa464.bin", "offline/29c025773dfbcb32f68904c7.bin", "offline/45605c8bbecf762d01675147.bin", "offline/efde8643d5539ec575ea11d1.bin", "offline/272d71186c927b18d189bd43.bin"];
+if (location.hash) location.replace("lab.html" + location.hash);
+const save = document.getElementById("save"), status = document.getElementById("status");
+save.onclick = async () => {
+  save.disabled = true;
+  try {
+    const parts = [];
+    for (const [i, path] of fileParts.entries()) {
+      status.textContent = "Downloading part " + (i + 1) + " of " + fileParts.length + "…";
+      const response = await fetch(path);
+      if (!response.ok) throw Error("Download interrupted.");
+      parts.push(await response.blob());
+    }
+    status.textContent = "Preparing the HTML file…";
+    const stream = new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"));
+    const data = await new Response(stream, {headers: {"Content-Type":"text/html"}}).blob();
+    const url = URL.createObjectURL(data), link = document.createElement("a");
+    link.href = url;
+    link.download = "HandBench-explorer.html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = "Your download is ready.";
+  } catch {
+    status.textContent = "Download failed. Try again in a current browser.";
+  } finally { save.disabled = false; }
+};
+if (new URLSearchParams(location.search).has("download")) save.click();
+</script></html>

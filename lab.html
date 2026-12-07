@@ -1,0 +1,2412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23862039' d='M3 21V9h3v12zm5 0V5h3v16zm5 0V2h3v19zm5-2V7h3v8z'/%3E%3C/svg%3E">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf8f4" />
+    <title>HandBench · Dexterity task explorer</title>
+    <style>
+      :root {
+  color-scheme: light;
+  --paper: #fcfbf8;
+  --ink: #20211f;
+  --muted: #62645d;
+  --line: #cdc9bf;
+  --darkline: #a5a298;
+  --accent: #862039;
+  --selected: #f1e4e6;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: "STIX Two Text", "Baskerville", "Georgia", serif;
+  --sans: "Barlow Semi Condensed", "Inter", "Arial", sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: none;
+}
+a {
+  color: var(--accent);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+a:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid #96304a;
+  outline-offset: 2px;
+}
+.wrap {
+  width: min(1512px, 100%);
+  margin: auto;
+  padding: 0 clamp(16px, 3.1vw, 52px);
+}
+header {
+  border-bottom: 1px solid var(--ink);
+}
+header .wrap {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 760;
+  letter-spacing: -1.3px;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+}
+.mark {
+  display: flex;
+  gap: 3px;
+  transform: skewX(-23deg);
+  margin: 0 3px;
+}
+.mark b {
+  display: block;
+  width: 8px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+nav {
+  display: flex;
+  align-self: stretch;
+  gap: 28px;
+}
+nav button {
+  font-weight: 600;
+  font-size: 16px;
+  padding: 0 1px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav button[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+main {
+  padding-bottom: 42px !important;
+}
+.intro {
+  margin: 27px 0 21px;
+}
+.intro h1 {
+  font-family: var(--serif);
+  font-size: clamp(35px, 4.15vw, 64px);
+  line-height: 1.07;
+  letter-spacing: -0.047em;
+  margin: 0 0 9px;
+  font-weight: 750;
+}
+.intro p {
+  margin: 0;
+  font-size: clamp(15px, 1.2vw, 18px);
+  color: #50514b;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--darkline);
+  background: #fffdf9;
+}
+.bar > label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 13px;
+  min-width: 0;
+}
+.bar > label + label {
+  border-left: 1px solid var(--line);
+}
+.bar label > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.bar select,
+.bar input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+}
+.bar input {
+  outline-offset: 5px;
+}
+.bar svg {
+  width: 18px;
+  flex: none;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(255px, 0.78fr) minmax(0, 1.75fr);
+  gap: 16px;
+  margin-top: 18px;
+  align-items: start;
+}
+.index,
+.inspector,
+.panel {
+  border: 1px solid var(--darkline);
+  background: #fffdfa;
+}
+.indexhead {
+  height: 45px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--darkline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.indexhead strong {
+  font-size: 14px;
+}
+.tiny,
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.tiny {
+  color: var(--muted);
+}
+.indexlist {
+  max-height: 690px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bdb8ae transparent;
+}
+.pick {
+  padding: 11px 15px 11px 16px;
+  border-bottom: 1px solid #dedbd4;
+  text-align: left;
+  width: 100%;
+  display: block;
+  position: relative;
+  line-height: 1.23;
+}
+.pick:last-child {
+  border-bottom: 0;
+}
+.pick strong {
+  font-size: 15px;
+  font-weight: 610;
+  display: block;
+}
+.pick code {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.pick:hover,
+.matrix button:hover {
+  background: #f3f0ea;
+}
+.pick[aria-pressed="true"] {
+  background: var(--selected);
+}
+.pick[aria-pressed="true"]:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--accent);
+}
+.pick[aria-pressed="true"] strong {
+  color: #801e37;
+}
+.inspector {
+  padding: 19px 20px;
+  min-width: 0;
+}
+.crumb {
+  color: var(--accent);
+  font-weight: 670;
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+.titlebar {
+  display: flex;
+  gap: 10px 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.titlebar h2,
+.panel h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.75vw, 43px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin: 0;
+}
+.titlebar code {
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.mediatabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--darkline);
+  align-items: end;
+}
+.mediatabs button,
+.tool {
+  padding: 7px 13px;
+  background: #fffdfa;
+  border: 1px solid var(--darkline);
+  font-weight: 620;
+  font-size: 13px;
+}
+.mediatabs button {
+  border-bottom: 0;
+}
+.mediatabs button + button {
+  border-left: 0;
+}
+.mediatabs button[aria-pressed="true"],
+.tool.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.photo,
+.viewport {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 27vw, 414px);
+  background: #e5e7e2;
+}
+.photo {
+  object-fit: contain;
+  background: #e5e5df;
+}
+.photo.wide {
+  object-fit: cover;
+}
+.viewport {
+  position: relative;
+}
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.viewport canvas:active {
+  cursor: grabbing;
+}
+.viewport .loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  padding: 20px;
+  text-align: center;
+}
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 11px/1.45 var(--mono);
+  padding: 8px 0;
+  color: var(--muted);
+}
+.rubric {
+  margin: 9px 0 0;
+}
+.rubric > div {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  display: grid;
+  grid-template-columns: minmax(105px, 0.4fr) 1fr;
+  gap: 12px;
+}
+.rubric dt {
+  font-weight: 700;
+}
+.rubric dd {
+  margin: 0;
+}
+.tools {
+  background: #f4f2ed;
+  border: 1px solid var(--line);
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.tools select {
+  max-width: 175px;
+}
+.control-sliders {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.control-sliders input {
+  width: 86px;
+  accent-color: var(--accent);
+}
+.notice {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.tool:hover,
+.mediatabs button:hover {
+  filter: brightness(0.95);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.empty {
+  padding: 22px;
+}
+.empty p {
+  margin: 0 0 10px;
+}
+.panel {
+  margin-top: 14px;
+  padding: 22px;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.matrix section {
+  border-top: 2px solid var(--ink);
+}
+.matrix h2 {
+  font-size: 24px;
+  padding-top: 11px;
+}
+.matrix .handnote {
+  color: var(--muted);
+  margin: 3px 0 11px;
+  font-size: 13px;
+}
+.cell {
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.cell button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.cell code {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  display: block;
+}
+.protocol {
+  max-width: 960px;
+}
+.protocol h2 {
+  font-size: 23px;
+  margin: 15px 0 7px;
+}
+.protocol p {
+  margin: 0 0 13px;
+}
+.protocol dl {
+  margin: 0;
+}
+.protocol dd {
+  max-width: 660px;
+}
+details {
+  margin-top: 9px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+summary {
+  font-weight: 650;
+}
+.cmd {
+  display: block;
+  background: #282a26;
+  color: #fff;
+  padding: 11px 12px;
+  border-radius: 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 var(--mono);
+}
+.linkbtn {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+.license {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+  font: 11px/1.5 var(--mono);
+}
+[hidden] {
+  display: none !important;
+}
+.mobile-list {
+  display: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 1450px) {
+  .pick {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pick code {
+    margin: 2px 0 0;
+  }
+  .indexlist {
+    max-height: 745px;
+  }
+}
+@media (max-width: 900px) {
+  .bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bar label:nth-child(3) {
+    border-left: 0;
+  }
+  .bar label:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .work {
+    grid-template-columns: minmax(200px, 0.6fr) minmax(0, 1.4fr);
+  }
+  .inspector {
+    padding: 15px;
+  }
+  .rubric > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .matrix {
+    gap: 10px;
+  }
+}
+@media (max-width: 640px) {
+  header .wrap {
+    gap: 0;
+    min-height: 0;
+    flex-wrap: wrap;
+    padding-top: 11px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .mark b {
+    height: 17px;
+    width: 6px;
+  }
+  nav {
+    width: 100%;
+    gap: 21px;
+    height: 40px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+  .intro {
+    margin: 19px 0 15px;
+  }
+  .intro h1 {
+    font-family: var(--serif);
+    font-size: 35px;
+  }
+  .bar > label {
+    padding: 9px 8px;
+    gap: 4px;
+  }
+  .bar label > span {
+    font-size: 11px;
+  }
+  .bar select,
+  .bar input {
+    font-size: 12px;
+  }
+  .work {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 11px;
+  }
+  .index,
+  .inspector {
+    width: 100%;
+  }
+  .indexlist {
+    max-height: 245px;
+  }
+  .index:not(.expanded) .indexlist {
+    display: none;
+  }
+  .mobile-list {
+    display: inline-block;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .idx-meta {
+    display: none;
+  }
+  .titlebar {
+    margin-bottom: 12px;
+  }
+  .photo,
+  .viewport {
+    height: 230px;
+  }
+  .matrix {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .matrix section + section {
+    margin-top: 15px;
+  }
+  .control-sliders input {
+    width: 70px;
+  }
+  .rubric > div {
+    padding: 10px 0;
+  }
+  .titlebar code {
+    font-size: 11px;
+  }
+  .inspector {
+    padding: 12px;
+  }
+  .caption {
+    font-size: 10px;
+  }
+}
+#joint-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+#joint-controls fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+}
+#joint-controls legend {
+  font-size: 13px;
+  font-weight: 650;
+}
+#joint-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 11px var(--mono);
+  margin: 4px 0;
+}
+#joint-controls input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+}
+.notice input {
+  accent-color: var(--accent);
+}
+
+.embedded header,
+.embedded .intro,
+.embedded .bar,
+.embedded .index,
+.embedded .mobile-list,
+.embedded .crumb,
+.embedded .titlebar,
+.embedded .mediatabs,
+.embedded .inspector > :not(#media),
+.embedded .notice,
+.embedded #joint-drawer,
+.embedded .tools > label {
+  display: none !important;
+}
+.embedded main.wrap,
+.embedded .work,
+.embedded .inspector {
+  margin: 0;
+  padding: 0 !important;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  display: block;
+}
+.embedded .viewport {
+  height: clamp(210px, 70vh, 480px);
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.embedded .tools {
+  margin: 0;
+}
+.embedded .tools .control-sliders {
+  flex: 1;
+  min-width: 180px;
+}
+.embedded .tools {
+  flex-wrap: wrap;
+}
+
+.embedded.autoagent #step,
+.embedded.autoagent #reset,
+.embedded.autoagent .control-sliders {
+  display: none !important;
+}
+.embedded .caption { flex-wrap: wrap; }
+.embedded .caption #sim-status { text-align: left; }
+.embedded .tools button[hidden] { display: none; }
+#trial-time { display: flex; align-items: center; gap: 6px; flex: 1 1 230px; padding: 0 4px; font-size: 12px; }
+#trial-time[hidden] { display: none; }
+#trial-seek { width: 0; min-width: 52px; flex: 1; accent-color: var(--accent); }
+#trial-elapsed { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="index.html" class="brand" aria-label="HandBench project home">
+          <span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>HandBench
+        </a>
+        <nav aria-label="Main navigation">
+          <button data-page="explorer">Task explorer</button
+          ><button data-page="matrix">Capability matrix</button><button data-page="protocol">Protocol</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1 id="heading">Dexterity task explorer</h1>
+        <p id="subtitle">
+          Explore contact requirements, object geometry and scoring across three thumb-equipped hands.
+        </p>
+      </div>
+      <section id="explorer">
+        <div class="bar" aria-label="Task filters">
+          <label
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.2" />
+              <path d="m15 15 6 6" /></svg
+            ><input
+              id="search"
+              type="search"
+              aria-label="Search tasks or objects"
+              placeholder="Search tasks or objects"
+          /></label>
+          <label
+            ><span>Reference</span
+            ><select id="reference" aria-label="Reference column">
+              <option value="">All columns</option>
+              <option value="2">2 · Thumb + 1</option>
+              <option value="3">3 · Thumb + 2</option>
+              <option value="4">4 · Thumb + 3</option>
+              <option value="extra">Extended suite</option>
+            </select></label
+          >
+          <label
+            ><span>Scene</span
+            ><select id="scene" aria-label="Scene filter">
+              <option value="">All scenes</option>
+            </select></label
+          >
+          <label
+            ><span>Skill</span
+            ><select id="family" aria-label="Skill family">
+              <option value="">All skills</option>
+            </select></label
+          >
+        </div>
+        <div class="work">
+          <aside id="index" class="index" aria-label="Matching tasks">
+            <div class="indexhead">
+              <strong id="count" aria-live="polite">Tasks</strong><span class="tiny idx-meta">TASK ID</span
+              ><button class="mobile-list" aria-controls="list" aria-expanded="false">Show list</button>
+            </div>
+            <div class="indexlist" id="list"></div>
+          </aside>
+          <article id="detail" class="inspector"></article>
+        </div>
+      </section>
+      <section id="matrix" class="panel matrix" hidden></section>
+      <section id="protocol" class="panel protocol" hidden>
+        <h2>Hand configurations</h2>
+        <div id="hardware"></div>
+        <h2>Reading a result</h2>
+        <p>
+          The task’s reference column records a capability hypothesis. Every task accepts all three hand
+          models. A tripod criterion explicitly requires three named digits, so a two-digit trial cannot
+          satisfy that particular criterion.
+        </p>
+        <h2>Episode and scoring</h2>
+        <p>
+          Each episode runs for up to 10 seconds at 50 control steps per second. A successful trial holds its
+          final condition for 25 consecutive control steps. The Python evaluator reads object and contact
+          state, tracks stage transitions and records termination reasons.
+        </p>
+        <h2>Environment checks</h2>
+        <p id="verification"></p>
+        <p>
+          Reset checks and zero-action trials test the environment. A trained-policy success rate requires a
+          separate evaluation on held-out seeds.
+        </p>
+        <h2>Using the physics inspector</h2>
+        <p>
+          Live physics uses the same MuJoCo version, ODD hand and task collision geometry. The manual
+          workspace opens with the furnished scene and rendered hand surfaces. The collision switch reveals
+          the shapes used by the solver. The wrist follows the manual target on movable-wrist tasks. The drawer and chopstick controllers run fresh, contact-scored trials in the browser.
+          The Python evaluator scores all tasks and records held-out trials.
+        </p>
+        <h2>Assets and software</h2>
+        <p>
+          The storage scenes use PartNet-Mobility models 40147 and 41083, set to floor-standing heights of 800 and 700 mm respectively. Their source terms cover non-commercial research and education. Task objects also come from the local USDCraft-10K and USDCraft-Daily-10K collections, the YCB Object and
+          Model Set, and procedural models with specified dimensions. The simulator uses Eric Xu’s ODD-Hand CAD at 0.40× linear scale. The open envelope is 187 mm long and the index flexion joint to tip distance is 86 mm. YCB scans by B. Calli and collaborators are used under CC BY 4.0, with recentered geometry
+          and fitted collision shapes. NVIDIA USDCraft contributes the converted USD objects. The browser uses
+          Google DeepMind’s MuJoCo WebAssembly bindings and Three.js. The wooden chopsticks preserve two
+          independent 240 mm USDCraft bodies. The handwheel and spinner use dimensioned HandBench geometry.
+        </p>
+        <p>
+          <a href="https://github.com/ericxu555/ODD-Hand">ODD-Hand</a> ·
+          <a href="https://sapien.ucsd.edu/about#term">PartNet-Mobility terms</a> ·
+          <a href="https://www.ycbbenchmarks.com/">YCB Object and Model Set</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+          <a href="https://huggingface.co/datasets/nvidia/USDCraft-10K">USDCraft-10K</a> ·
+          <a href="https://huggingface.co/datasets/nvidia/USDCraft-Daily-10K">Daily-10K</a> ·
+          <a href="https://github.com/google-deepmind/mujoco/tree/main/wasm">MuJoCo WASM</a>
+        </p>
+        <details>
+          <summary>Licenses and asset notices</summary>
+          <pre id="licenses" class="license"></pre>
+        </details>
+      </section>
+    </main>
+    <script id="catalogue" type="application/json">
+      {"linear_scale":{"hand":0.4,"cabinet":2.0},"tasks":[{"id":"drawer_push_shut","title":"Close the storage drawer","object":"PartNet-Mobility 41083 \u00b7 upper drawer in a 79 \u00d7 53 \u00d7 70 cm floor cabinet","setup":"The drawer starts at least 200 mm open on its rails. Its front panel is fully accessible.","success":"Push it to within 4 mm of flush using the fingers, withdraw the hand, and let it rest closed for 0.5 s.","contacts":"A loaded finger must contact the moving drawer at closure. A slow slide and a hands-free end state complete the task.","scene":"storage","family":"mechanism","skill":"push_to_close","shape":"open drawer with a rigid front panel","column":null,"hand":3,"wide":"physics/drawer_push_shut-wide.webp","close":"physics/drawer_push_shut-close.webp","asset":"pm_cabinet_41083","models":{"2":{"fixed":false,"agent":{"task":"drawer_push_shut","native":false}},"3":{"fixed":false,"agent":{"task":"drawer_push_shut","native":false}},"4":{"fixed":false,"agent":{"task":"drawer_push_shut","native":false}}},"resets":[3,3,3]},{"id":"chopstick_lift","title":"Lift a cube with chopsticks","object":"USDCraft \u00b7 pair of 240 mm wooden chopsticks","setup":"Two loose, tapered sticks lie beside a 16 mm practice cube on the kitchen counter. Each stick weighs 7.67 g.","success":"Lift the cube 30 mm and keep it up for 0.5 s with both tips.","contacts":"Hold each stick with the fingers. Only the final 35 mm of each stick may contact the cube. The cube and sticks must clear the counter.","scene":"kitchen","family":"sequence","skill":"tip_mediated_grasp","shape":"two independent tapered sticks and a loose cube","column":null,"hand":3,"wide":"physics/chopstick_lift-wide.webp","close":"physics/chopstick_lift-close.webp","asset":"ds_R084_01","models":{"2":{"fixed":false,"agent":{"task":"chopstick_lift","native":false}},"3":{"fixed":false,"agent":{"task":"chopstick_lift","native":false}},"4":{"fixed":false,"agent":{"task":"chopstick_lift","native":false}}},"resets":[3,3,3]},{"id":"scissors_cycle","title":"Open and close the kitchen scissors","object":"USDCraft \u00b7 200 mm hinged scissors","setup":"The scissors lie partly open. Each handle loop belongs to a different side of the hinge.","success":"Lift 35 mm, open to 40\u00b0, then close to 8\u00b0 or less and hold still for 0.5 s.","contacts":"The thumb works one finger loop and another digit works the other. Keep the scissors airborne throughout the open\u2013close sequence.","scene":"kitchen","family":"sequence","skill":"operate_finger_loops","shape":"two finger loops on one free hinged tool","column":null,"hand":3,"wide":"physics/scissors_cycle-wide.webp","close":"physics/scissors_cycle-close.webp","asset":"nv_scissors","models":{"2":{"fixed":false,"agent":{"task":"scissors_cycle","native":true}},"3":{"fixed":false,"agent":{"task":"scissors_cycle","native":true}},"4":{"fixed":false,"agent":{"task":"scissors_cycle","native":true}}},"resets":[3,3,3]},{"id":"handwheel_angle","title":"Align the handwheel with the index","object":"Bench fixture \u00b7 89 mm three-spoke handwheel","setup":"The brass segment starts near zero. A fixed index marks a quarter turn.","success":"Turn the wheel to 90\u00b0 \u00b1 5\u00b0, release it and let it settle for 0.5 s.","contacts":"A finger must load the rim at the target. The wheel must finish with the hand clear and its speed below 0.1 rad/s.","scene":"workbench","family":"mechanism","skill":"align_wheel","shape":"three-spoke handwheel on a fixed bearing","column":null,"hand":3,"wide":"physics/handwheel_angle-wide.webp","close":"physics/handwheel_angle-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"handwheel_angle","native":true}},"3":{"fixed":false,"agent":{"task":"handwheel_angle","native":true}},"4":{"fixed":false,"agent":{"task":"handwheel_angle","native":true}}},"resets":[3,3,3]},{"id":"handwheel_speed","title":"Turn the handwheel at a steady speed","object":"Bench fixture \u00b7 89 mm three-spoke handwheel","setup":"Use the same rim, bearing and resistance as the alignment task. This trial measures sustained speed.","success":"Maintain positive rotation at 1.0 \u00b1 0.2 rad/s for 0.5 s.","contacts":"Keep a finger loaded on the rim throughout the measured interval.","scene":"workbench","family":"mechanism","skill":"track_wheel_speed","shape":"same handwheel with a rim-speed target","column":null,"hand":3,"wide":"physics/handwheel_speed-wide.webp","close":"physics/handwheel_speed-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"handwheel_speed","native":true}},"3":{"fixed":false,"agent":{"task":"handwheel_speed","native":true}},"4":{"fixed":false,"agent":{"task":"handwheel_speed","native":true}}},"resets":[3,3,3]},{"id":"spinner_coast","title":"Flick a spinner and let it coast","object":"Bearing model \u00b7 66 mm three-lobe fidget spinner","setup":"A free spinner rests on its centre cap. Its lobes rotate around the hub on a passive bearing.","success":"Lift the hub 25 mm, flick a lobe above 3 rad/s, let it go and complete a full free revolution. Continue coasting for 0.5 s.","contacts":"Thumb and another digit hold the hub during the flick and coast. Keep the hub below 1 rad/s and the rotor clear of the hand during coasting.","scene":"desk","family":"in_hand","skill":"flick_and_coast","shape":"free three-lobe spinner on a passive bearing","column":null,"hand":3,"wide":"physics/spinner_coast-wide.webp","close":"physics/spinner_coast-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"spinner_coast","native":true}},"3":{"fixed":false,"agent":{"task":"spinner_coast","native":true}},"4":{"fixed":false,"agent":{"task":"spinner_coast","native":true}}},"resets":[3,3,3]},{"id":"marker_to_palm","title":"Shift a marker into the palm","object":"YCB 040 \u00b7 121 mm large marker","setup":"Acquire a free marker and lift it 60 mm. The measured wrist pose then locks for the in-hand phase.","success":"Shift the shaft 18\u201335 mm towards the palm. Finish within 10 mm of its initial line and 12\u00b0 of its starting axis for 0.5 s.","contacts":"Acquire with thumb and another digit. Finish with simultaneous finger and palm contact. The table cannot support the marker.","scene":"hand_lab","family":"in_hand","skill":"palmar_translation","shape":"slender marker shifted towards the palm","column":null,"hand":3,"wide":"physics/marker_to_palm-wide.webp","close":"physics/marker_to_palm-close.webp","asset":"ycb_large_marker","models":{"2":{"fixed":false,"agent":{"task":"marker_to_palm","native":true}},"3":{"fixed":false,"agent":{"task":"marker_to_palm","native":true}},"4":{"fixed":false,"agent":{"task":"marker_to_palm","native":true}}},"resets":[3,3,3]},{"id":"rolling_pin_pass","title":"Roll a pin across the pastry mat","object":"USDCraft \u00b7 500 mm French rolling pin","setup":"A 340 g wooden pin lies across a pastry mat. Its middle rolling diameter is 40 mm.","success":"Roll at least 80 mm along the mat. At least 85% of the credited travel must match the pin\u2019s forward rotation. Hold the result for 0.5 s.","contacts":"A finger or palm drives the pin against the mat. Keep its axis within 8\u00b0 of the starting lane and lateral drift under 15 mm during credited travel.","scene":"kitchen","family":"table_pivot","skill":"roll_without_sliding","shape":"full-length French rolling pin on a pastry mat","column":null,"hand":3,"wide":"physics/rolling_pin_pass-wide.webp","close":"physics/rolling_pin_pass-close.webp","asset":"ds_R075_01","models":{"2":{"fixed":false,"agent":{"task":"rolling_pin_pass","native":true}},"3":{"fixed":false,"agent":{"task":"rolling_pin_pass","native":true}},"4":{"fixed":false,"agent":{"task":"rolling_pin_pass","native":true}}},"resets":[3,3,3]},{"id":"ball_speed","title":"Rotate a held ball at a steady speed","object":"Instrumented model \u00b7 64 mm marked sphere","setup":"Start from a settled fingertip grasp under gravity with the wrist fixed.","success":"Maintain 1.0 \u00b1 0.2 rad/s about the wrist\u2019s positive z-axis for 0.5 s. Keep off-axis speed below 0.35 rad/s.","contacts":"At least two fingers contact the ball throughout the scored interval. Palm or table support terminates the trial.","scene":"hand_lab","family":"in_hand","skill":"track_ball_speed","shape":"unsupported marked sphere with an axial speed target","column":null,"hand":3,"wide":"physics/ball_speed-wide.webp","close":"physics/ball_speed-close.webp","asset":"procedural","models":{"2":{"fixed":true,"agent":{"task":"ball_speed","native":true}},"3":{"fixed":true,"agent":{"task":"ball_speed","native":true}},"4":{"fixed":true,"agent":{"task":"ball_speed","native":true}}},"resets":[3,3,3]},{"id":"cabinet_swing_shut","title":"Swing the cabinet door closed","object":"PartNet-Mobility 40147 \u00b7 swing door","setup":"The framed cabinet door starts at least 60\u00b0 open, exposing the front face and pull handle.","success":"Push the door to within 4\u00b0 of the frame, withdraw and let the closed door settle for 0.5 s.","contacts":"A loaded finger on the moving door must reach the closing threshold. The hand must release the cabinet before the hold begins.","scene":"storage","family":"mechanism","skill":"swing_to_close","shape":"open framed cabinet door","column":null,"hand":3,"wide":"physics/cabinet_swing_shut-wide.webp","close":"physics/cabinet_swing_shut-close.webp","asset":"pm_cabinet_40147","models":{"2":{"fixed":false,"agent":{"task":"cabinet_swing_shut","native":true}},"3":{"fixed":false,"agent":{"task":"cabinet_swing_shut","native":true}},"4":{"fixed":false,"agent":{"task":"cabinet_swing_shut","native":true}}},"resets":[3,3,3]},{"id":"cabinet_open","title":"Open the cabinet door","object":"PartNet-Mobility 40147 \u00b7 hinged door","setup":"The framed door of a 800 mm tall floor-standing cabinet starts closed. Its bar handle sits across from the vertical hinge.","success":"Pull the door through at least 60\u00b0, release it and keep it open for 0.5 s.","contacts":"A loaded finger must be on the moving handle when the door reaches the target. The cabinet must be clear of the hand during the final hold.","scene":"storage","family":"mechanism","skill":"handle_pull","shape":"framed swing door on PartNet cabinet 40147","column":null,"hand":3,"wide":"physics/cabinet_open-wide.webp","close":"physics/cabinet_open-close.webp","asset":"pm_cabinet_40147","models":{"2":{"fixed":false,"agent":{"task":"cabinet_open","native":true}},"3":{"fixed":false,"agent":{"task":"cabinet_open","native":true}},"4":{"fixed":false,"agent":{"task":"cabinet_open","native":true}}},"resets":[3,3,3]},{"id":"drawer_open","title":"Pull out the storage drawer","object":"PartNet-Mobility 41083 \u00b7 upper drawer in a 79 \u00d7 53 \u00d7 70 cm floor cabinet","setup":"A shallow drawer sits flush in a 700 mm tall floor-standing cabinet. Its front carries a horizontal bar.","success":"Draw the drawer out at least 200 mm and leave it stationary for 0.5 s.","contacts":"Pull the bar along the slide axis. The final hold starts after the hand releases the cabinet.","scene":"storage","family":"mechanism","skill":"drawer_pull","shape":"shallow drawer on PartNet cabinet 41083","column":null,"hand":3,"wide":"physics/drawer_open-wide.webp","close":"physics/drawer_open-close.webp","asset":"pm_cabinet_41083","models":{"2":{"fixed":false,"agent":{"task":"drawer_open","native":true}},"3":{"fixed":false,"agent":{"task":"drawer_open","native":true}},"4":{"fixed":false,"agent":{"task":"drawer_open","native":true}}},"resets":[3,3,3]},{"id":"cabinet_two_doors","title":"Open both cabinet doors","object":"PartNet-Mobility 41083 \u00b7 paired doors","setup":"Two doors start closed with separate handles and opposite hinges.","success":"Open door 1 to 60\u00b0, switch to door 2 and open it to 60\u00b0. Leave both open for 0.5 s.","contacts":"Contact the moving handle at each opening milestone. Both hinges must settle with the hand clear.","scene":"storage","family":"sequence","skill":"open_double_doors","shape":"paired swing doors with two independent hinges","column":null,"hand":3,"wide":"physics/cabinet_two_doors-wide.webp","close":"physics/cabinet_two_doors-close.webp","asset":"pm_cabinet_41083","models":{"2":{"fixed":false,"agent":{"task":"cabinet_two_doors","native":true}},"3":{"fixed":false,"agent":{"task":"cabinet_two_doors","native":true}},"4":{"fixed":false,"agent":{"task":"cabinet_two_doors","native":true}}},"resets":[3,3,3]},{"id":"cabinet_open_close","title":"Open, release and close the cabinet","object":"PartNet-Mobility 40147 \u00b7 swing door","setup":"Start at the closed cabinet, pull the door outward, release the handle and approach it again to close.","success":"Open at least 60\u00b0, release above 55.2\u00b0, recontact the handle and close to within 4\u00b0. Release for 0.5 s.","contacts":"Separate handle contacts and a hands-free final state distinguish the stages.","scene":"storage","family":"sequence","skill":"open_release_close","shape":"swing door opened then returned flush","column":null,"hand":3,"wide":"physics/cabinet_open_close-wide.webp","close":"physics/cabinet_open_close-close.webp","asset":"pm_cabinet_40147","models":{"2":{"fixed":false,"agent":{"task":"cabinet_open_close","native":true}},"3":{"fixed":false,"agent":{"task":"cabinet_open_close","native":true}},"4":{"fixed":false,"agent":{"task":"cabinet_open_close","native":true}}},"resets":[3,3,3]},{"id":"drawer_retrieve","title":"Retrieve a brick from the drawer","object":"PartNet 41083 drawer \u00b7 USDCraft 2 \u00d7 4 brick","setup":"A loose 32 mm studded brick rests in the closed upper drawer. The hand must expose it before reaching over the drawer lip.","success":"Open the drawer 200 mm, grasp the brick and hold it 40 mm above its initial height for 0.5 s. Keep the drawer at least 100 mm open.","contacts":"First load the drawer handle, then support the brick with the thumb and another digit, clear of the drawer and palm.","scene":"storage","family":"sequence","skill":"open_and_retrieve","shape":"sliding drawer carrying a loose 2 \u00d7 4 brick","column":null,"hand":3,"wide":"physics/drawer_retrieve-wide.webp","close":"physics/drawer_retrieve-close.webp","asset":"pm_cabinet_41083","models":{"2":{"fixed":false,"agent":{"task":"drawer_retrieve","native":true}},"3":{"fixed":false,"agent":{"task":"drawer_retrieve","native":true}},"4":{"fixed":false,"agent":{"task":"drawer_retrieve","native":true}}},"resets":[3,3,3]},{"id":"tongs_lift_squeeze","title":"Lift and squeeze the kitchen tongs","object":"USDCraft \u00b7 183 mm sprung tongs","setup":"The two linked tong arms lie on the kitchen counter with the jaws open.","success":"Raise the tool 80 mm with its hinge near rest, squeeze through at least 95% of its 20\u00b0 travel and hold for 0.5 s.","contacts":"The thumb and another digit carry the utensil. A finger loads the moving arm and the lowest part clears its starting height by 30 mm.","scene":"kitchen","family":"sequence","skill":"lift_then_squeeze","shape":"two spring-linked kitchen tong arms","column":null,"hand":3,"wide":"physics/tongs_lift_squeeze-wide.webp","close":"physics/tongs_lift_squeeze-close.webp","asset":"nv_tongs","models":{"2":{"fixed":false,"agent":{"task":"tongs_lift_squeeze","native":true}},"3":{"fixed":false,"agent":{"task":"tongs_lift_squeeze","native":true}},"4":{"fixed":false,"agent":{"task":"tongs_lift_squeeze","native":true}}},"resets":[3,3,3]},{"id":"sprayer_lift_trigger","title":"Lift the bottle and pull its trigger","object":"USDCraft \u00b7 270 mm spray bottle","setup":"The bottle stands upright with its spring-loaded trigger at rest.","success":"Lift the bottle 80 mm before pulling the trigger through at least 95% of its 25\u00b0 stroke. Hold for 0.5 s.","contacts":"The thumb and another digit support the free bottle while a finger loads the moving trigger.","scene":"laundry","family":"sequence","skill":"lift_then_trigger","shape":"free spray bottle with sprung trigger","column":null,"hand":3,"wide":"physics/sprayer_lift_trigger-wide.webp","close":"physics/sprayer_lift_trigger-close.webp","asset":"nv_spray_bottle","models":{"2":{"fixed":false,"agent":{"task":"sprayer_lift_trigger","native":true}},"3":{"fixed":false,"agent":{"task":"sprayer_lift_trigger","native":true}},"4":{"fixed":false,"agent":{"task":"sprayer_lift_trigger","native":true}}},"resets":[3,3,3]},{"id":"pliers_lift_squeeze","title":"Lift and close the pliers","object":"USDCraft \u00b7 sprung needle-nose pliers","setup":"The pliers lie open on the repair bench with a return spring at the pivot.","success":"Lift the open pliers 80 mm, then close at least 95% of the travel and hold against the spring for 0.5 s.","contacts":"Support the free tool with the thumb and another digit while a finger loads the moving handle.","scene":"workbench","family":"sequence","skill":"lift_then_squeeze","shape":"offset handles on spring-loaded pliers","column":null,"hand":3,"wide":"physics/pliers_lift_squeeze-wide.webp","close":"physics/pliers_lift_squeeze-close.webp","asset":"nv_pliers","models":{"2":{"fixed":false,"agent":{"task":"pliers_lift_squeeze","native":true}},"3":{"fixed":false,"agent":{"task":"pliers_lift_squeeze","native":true}},"4":{"fixed":false,"agent":{"task":"pliers_lift_squeeze","native":true}}},"resets":[3,3,3]},{"id":"can_on_shelf","title":"Stock the can on the pantry shelf","object":"YCB 005 \u00b7 tomato soup can / low shelf","setup":"An upright soup can starts in front of a raised shelf with a backstop.","success":"Lift 30 mm and leave the entire can on the shelf within 10\u00b0 of upright for 0.5 s.","contacts":"The thumb and another digit lift the can. After release the shelf deck alone must support it.","scene":"kitchen","family":"placement","skill":"stock_upright","shape":"YCB tomato soup can on a raised pantry shelf","column":null,"hand":3,"wide":"physics/can_on_shelf-wide.webp","close":"physics/can_on_shelf-close.webp","asset":"ycb_tomato_soup_can","models":{"2":{"fixed":false,"agent":{"task":"can_on_shelf","native":true}},"3":{"fixed":false,"agent":{"task":"can_on_shelf","native":true}},"4":{"fixed":false,"agent":{"task":"can_on_shelf","native":true}}},"resets":[3,3,3]},{"id":"banana_on_plate","title":"Place the banana on the plate","object":"YCB 011 banana / YCB 029 plate","setup":"The curved banana lies in front of a round dinner plate on the kitchen counter.","success":"Lift 30 mm, lower the banana inside the plate perimeter and release it for 0.5 s.","contacts":"The thumb and a second digit carry the fruit. The plate alone supports its final pose.","scene":"kitchen","family":"placement","skill":"plate_food","shape":"curved YCB banana on a round YCB dinner plate","column":null,"hand":3,"wide":"physics/banana_on_plate-wide.webp","close":"physics/banana_on_plate-close.webp","asset":"ycb_banana","models":{"2":{"fixed":false,"agent":{"task":"banana_on_plate","native":true}},"3":{"fixed":false,"agent":{"task":"banana_on_plate","native":true}},"4":{"fixed":false,"agent":{"task":"banana_on_plate","native":true}}},"resets":[3,3,3]},{"id":"marker_into_case","title":"Put the marker away","object":"YCB marker \u00b7 121 mm / USDCraft clamshell case","setup":"The loose marker starts in front of an open pencil case on the office desk. The real case lid is held at 111\u00b0.","success":"Lift the marker 30 mm, align it within 12\u00b0 of the case axis, and release it inside the base for half a second.","contacts":"The thumb and another digit must lift the marker clear of its support. At the finish the case carries the full marker and the hand is clear.","scene":"desk","family":"placement","skill":"stow_in_case","shape":"YCB marker into an open molded pencil case","column":null,"hand":3,"wide":"physics/marker_into_case-wide.webp","close":"physics/marker_into_case-close.webp","asset":"ycb_large_marker","models":{"2":{"fixed":false,"agent":{"task":"marker_into_case","native":true}},"3":{"fixed":false,"agent":{"task":"marker_into_case","native":true}},"4":{"fixed":false,"agent":{"task":"marker_into_case","native":true}}},"resets":[3,3,3]},{"id":"spoon_on_board","title":"Set the spoon on the cutting board","object":"Beech spoon \u00b7 299 mm / grooved wooden board","setup":"A loose wooden cooking spoon lies in front of a cutting board on the kitchen counter. A bowl and spice jar flank the board.","success":"Pick up the spoon by the handle and leave its entire footprint on the 450 \u00d7 300 mm cutting board.","contacts":"The fingers lift the handle at least 30 mm. The board must carry the released, settled utensil for half a second.","scene":"kitchen","family":"placement","skill":"place_on_board","shape":"beech cooking spoon onto a grooved cutting board","column":null,"hand":3,"wide":"physics/spoon_on_board-wide.webp","close":"physics/spoon_on_board-close.webp","asset":"ds_R071_01","models":{"2":{"fixed":false,"agent":{"task":"spoon_on_board","native":true}},"3":{"fixed":false,"agent":{"task":"spoon_on_board","native":true}},"4":{"fixed":false,"agent":{"task":"spoon_on_board","native":true}}},"resets":[3,3,3]},{"id":"driver_in_cradle","title":"Return the screwdriver to its cradle","object":"6 mm slotted screwdriver \u00b7 280 mm / tool channel","setup":"The slotted screwdriver lies across the repair bench in front of its storage channel.","success":"Lift by the handle, align the shaft within 12\u00b0 of the channel, and return the whole tool to the bed.","contacts":"Keep finger contacts on the handle during acquisition. The tool must rest on the channel bed with the hand clear for half a second.","scene":"workbench","family":"placement","skill":"align_in_cradle","shape":"flat screwdriver in a narrow tool channel","column":null,"hand":3,"wide":"physics/driver_in_cradle-wide.webp","close":"physics/driver_in_cradle-close.webp","asset":"ds_R264_02","models":{"2":{"fixed":false,"agent":{"task":"driver_in_cradle","native":true}},"3":{"fixed":false,"agent":{"task":"driver_in_cradle","native":true}},"4":{"fixed":false,"agent":{"task":"driver_in_cradle","native":true}}},"resets":[3,3,3]},{"id":"brick_in_parts_bin","title":"Sort the brick into the blue bin","object":"32 mm studded brick / two sorting bins","setup":"A loose 2 \u00d7 4 brick sits in front of two open parts bins. The blue bin is the destination and the ochre bin is a distractor.","success":"Pinch and lift the brick 30 mm, transfer it into the blue bin, release it and let it settle.","contacts":"The thumb and a second digit must lift the part. Only contact with the blue bin bed qualifies during the final half-second.","scene":"assembly","family":"placement","skill":"sort_into_bin","shape":"small studded brick into the blue parts bin","column":null,"hand":3,"wide":"physics/brick_in_parts_bin-wide.webp","close":"physics/brick_in_parts_bin-close.webp","asset":"ds_R200_01","models":{"2":{"fixed":false,"agent":{"task":"brick_in_parts_bin","native":true}},"3":{"fixed":false,"agent":{"task":"brick_in_parts_bin","native":true}},"4":{"fixed":false,"agent":{"task":"brick_in_parts_bin","native":true}}},"resets":[3,3,3]},{"id":"ball_turn","title":"Free ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"A free sphere settles into the upturned hand under gravity. A surface mark makes rotation visible.","success":"Accumulate a full positive revolution about the wrist Z axis. Reverse motion subtracts from the angle.","contacts":"Keep the ball on loaded fingers throughout. Palm or table support, a loss of contact, or more than 40 mm of ball drift ends the trial.","scene":"hand_lab","family":"in_hand","skill":"finger_rotation","shape":"free sphere, positive full turn","column":4,"hand":4,"wide":"physics/ball_turn-wide.webp","close":"physics/ball_turn-close.webp","asset":"procedural","models":{"2":{"fixed":true,"agent":{"task":"ball_turn","native":true}},"3":{"fixed":true,"agent":{"task":"ball_turn","native":true}},"4":{"fixed":true,"agent":{"task":"ball_turn","native":true}}},"resets":[3,3,3]},{"id":"bead_pinch","title":"Bead pinch","object":"12 mm bead \u00b7 1.5 g","setup":"The small bead rests loose on the assembly bench and can roll away during fingertip placement.","success":"Lift the bead at least 60 mm with two opposing distal contacts.","contacts":"Only terminal finger links may carry the object. The thumb and at least one other tip must contact opposite sides.","scene":"assembly","family":"pickup","skill":"precision_pinch","shape":"12 mm round bead","column":2,"hand":2,"wide":"physics/bead_pinch-wide.webp","close":"physics/bead_pinch-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"bead_pinch","native":true}},"3":{"fixed":false,"agent":{"task":"bead_pinch","native":true}},"4":{"fixed":false,"agent":{"task":"bead_pinch","native":true}}},"resets":[3,3,3]},{"id":"coin_pinch","title":"Coin pinch","object":"24 mm coin \u00b7 2.4 mm thick","setup":"The coin lies flat on the desk. Its thin rim leaves little clearance for a fingertip.","success":"Lift the coin 60 mm from its initial height and keep it clear of the desk.","contacts":"The thumb and another fingertip must oppose each other. Palm and proximal finger support invalidate the grasp.","scene":"desk","family":"pickup","skill":"precision_pinch","shape":"24 mm flat coin","column":2,"hand":2,"wide":"physics/coin_pinch-wide.webp","close":"physics/coin_pinch-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"coin_pinch","native":true}},"3":{"fixed":false,"agent":{"task":"coin_pinch","native":true}},"4":{"fixed":false,"agent":{"task":"coin_pinch","native":true}}},"resets":[3,3,3]},{"id":"badge_lateral","title":"Badge lateral pinch","object":"86 \u00d7 54 \u00d7 2 mm badge","setup":"A vertical card holder leaves the two large faces of the badge exposed.","success":"Extract the badge and lift it at least 60 mm.","contacts":"Press the thumb tip against one face and the side of the index finger against the other.","scene":"desk","family":"pickup","skill":"lateral_pinch","shape":"vertical thin badge, distal-to-lateral pinch","column":2,"hand":2,"wide":"physics/badge_lateral-wide.webp","close":"physics/badge_lateral-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"badge_lateral","native":true}},"3":{"fixed":false,"agent":{"task":"badge_lateral","native":true}},"4":{"fixed":false,"agent":{"task":"badge_lateral","native":true}}},"resets":[3,3,3]},{"id":"key_lateral","title":"Key lateral pinch","object":"60 mm key \u00b7 open bow","setup":"A shallow slot holds the metal key upright and exposes its bow above the holder.","success":"Grip the exposed bow and raise the key 60 mm.","contacts":"The thumb tip and a lateral index link must load opposite faces of the bow. Gripping the shaft does not qualify.","scene":"desk","family":"pickup","skill":"lateral_pinch","shape":"exposed key bow in a slot","column":2,"hand":2,"wide":"physics/key_lateral-wide.webp","close":"physics/key_lateral-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"key_lateral","native":true}},"3":{"fixed":false,"agent":{"task":"key_lateral","native":true}},"4":{"fixed":false,"agent":{"task":"key_lateral","native":true}}},"resets":[3,3,3]},{"id":"card_slide_pick","title":"Slide and pick up a card","object":"86 \u00d7 54 \u00d7 3 mm card","setup":"A flat card starts inboard of the office desk edge, with its underside blocked.","success":"Slide one edge at least 5 mm beyond the lip, then pinch and lift the card 60 mm.","contacts":"Use a single finger while sliding. Palm contact, two-finger contact or leaving the table before reaching the edge ends the trial.","scene":"desk","family":"edge_pickup","skill":"edge_assisted_pinch","shape":"slide a flat card before pinching","column":2,"hand":2,"wide":"physics/card_slide_pick-wide.webp","close":"physics/card_slide_pick-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"card_slide_pick","native":true}},"3":{"fixed":false,"agent":{"task":"card_slide_pick","native":true}},"4":{"fixed":false,"agent":{"task":"card_slide_pick","native":true}}},"resets":[3,3,3]},{"id":"case_pivot","title":"Table-supported pivot","object":"88 \u00d7 56 \u00d7 18 mm case","setup":"A marked edge on a loose rectangular case identifies the table fulcrum.","success":"Tilt the case to 60\u00b0 within 8\u00b0, with the marked edge bearing on the desk.","contacts":"Maintain table contact and keep the pivot edge within 12 mm of its initial position. A finger must still contact the case at the target.","scene":"desk","family":"table_pivot","skill":"supported_pivot","shape":"marked edge of a free case","column":2,"hand":2,"wide":"physics/case_pivot-wide.webp","close":"physics/case_pivot-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"case_pivot","native":true}},"3":{"fixed":false,"agent":{"task":"case_pivot","native":true}},"4":{"fixed":false,"agent":{"task":"case_pivot","native":true}}},"resets":[3,3,3]},{"id":"dial_limited","title":"Set a limited-angle dial","object":"40 mm dial \u00b7 120\u00b0 travel","setup":"A pointer moves over a graduated fixed base between physical end stops.","success":"Reach the seeded 40\u2013105\u00b0 setting within 5\u00b0, release and let the dial settle below 0.1 rad/s.","contacts":"Turn the rotor with finger contact. The hand must clear the fixture during the final hold.","scene":"workbench","family":"mechanism","skill":"dial_setting","shape":"120 degree dial with stops","column":2,"hand":2,"wide":"physics/dial_limited-wide.webp","close":"physics/dial_limited-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"dial_limited","native":true}},"3":{"fixed":false,"agent":{"task":"dial_limited","native":true}},"4":{"fixed":false,"agent":{"task":"dial_limited","native":true}}},"resets":[3,3,3]},{"id":"dial_regrasp","title":"Turn a dial by regrasping","object":"40 mm dial \u00b7 0.035 N\u00b7m","setup":"The fixed-axis dial has a full circular scale and no spring return.","success":"Complete 360\u00b0 and release at rest. Two separate grips must each deliver at least 20\u00b0 of travel.","contacts":"The thumb and another finger grip opposite sides. Fully release the rotor between those two grips.","scene":"workbench","family":"mechanism","skill":"release_and_regrasp","shape":"continuous fixed-axis dial","column":2,"hand":2,"wide":"physics/dial_regrasp-wide.webp","close":"physics/dial_regrasp-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"dial_regrasp","native":true}},"3":{"fixed":false,"agent":{"task":"dial_regrasp","native":true}},"4":{"fixed":false,"agent":{"task":"dial_regrasp","native":true}}},"resets":[3,3,3]},{"id":"tripod_ball","title":"Tripod sphere grasp","object":"46 mm sphere \u00b7 35 g","setup":"A marked round object offers distinct contact positions around its circumference.","success":"Raise the ball at least 60 mm in a three-point precision grasp.","contacts":"The thumb, index and middle fingertips must carry the load at separated locations with the thumb opposing the other two.","scene":"hand_lab","family":"pickup","skill":"tripod_precision","shape":"46 mm marked sphere","column":3,"hand":3,"wide":"physics/tripod_ball-wide.webp","close":"physics/tripod_ball-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"tripod_ball","native":true}},"3":{"fixed":false,"agent":{"task":"tripod_ball","native":true}},"4":{"fixed":false,"agent":{"task":"tripod_ball","native":true}}},"resets":[3,3,3]},{"id":"tripod_pen","title":"Tripod pen grasp","object":"YCB large marker \u00b7 121 \u00d7 19 mm","setup":"The marker lies horizontally on the office desk. Its narrow barrel tests the distribution of contact around a small cross-section.","success":"Lift the marker 60 mm using a tripod grasp.","contacts":"The thumb, index and middle fingertips must be separated around the barrel. Three contacts in a line along its length do not qualify.","scene":"desk","family":"pickup","skill":"tripod_precision","shape":"scanned YCB marker barrel","column":3,"hand":3,"wide":"physics/tripod_pen-wide.webp","close":"physics/tripod_pen-close.webp","asset":"ycb_large_marker","models":{"2":{"fixed":false,"agent":{"task":"tripod_pen","native":true}},"3":{"fixed":false,"agent":{"task":"tripod_pen","native":true}},"4":{"fixed":false,"agent":{"task":"tripod_pen","native":true}}},"resets":[3,3,3]},{"id":"block_reorient","title":"Unsupported block reorientation","object":"60 \u00d7 40 \u00d7 30 mm block","setup":"Pick up a marked asymmetric block at the assembly bench. The wrist locks after acquisition.","success":"Rotate the block to a 45\u00b0 target in the wrist frame, within 10\u00b0 of the target quaternion.","contacts":"Keep loaded finger support throughout the in-hand phase. Palm, table or excessive drift ends the trial.","scene":"assembly","family":"in_hand","skill":"unsupported_reorientation","shape":"marked block, 45 degree pose change","column":3,"hand":3,"wide":"physics/block_reorient-wide.webp","close":"physics/block_reorient-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"block_reorient","native":true}},"3":{"fixed":false,"agent":{"task":"block_reorient","native":true}},"4":{"fixed":false,"agent":{"task":"block_reorient","native":true}}},"resets":[3,3,3]},{"id":"cap_unscrew","title":"Unscrew and remove a cap","object":"36 mm cap \u00b7 4 mm pitch","setup":"A fixed bottle supports a threaded cap. The cap remains the same rigid body through thread runout and removal.","success":"Turn through 360\u00b0 against 0.10 N\u00b7m, rise approximately 4 mm on the thread and lift the freed cap at least another 25 mm.","contacts":"Opposing fingers including the thumb must grasp the cap at runout and hold it clear of external support at the finish.","scene":"kitchen","family":"mechanism","skill":"unscrew_and_remove","shape":"detachable 36 mm cap with 4 mm pitch","column":3,"hand":3,"wide":"physics/cap_unscrew-wide.webp","close":"physics/cap_unscrew-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"cap_unscrew","native":true}},"3":{"fixed":false,"agent":{"task":"cap_unscrew","native":true}},"4":{"fixed":false,"agent":{"task":"cap_unscrew","native":true}}},"resets":[3,3,3]},{"id":"pen_fingertip_turn","title":"Fingertip pen rotation","object":"YCB large marker \u00b7 15.8 g","setup":"Acquire the same marker used for tripod grasping, lift it and turn it end over end with the wrist locked.","success":"Redirect the marked end of the long axis by 90\u00b0 to within 10\u00b0 of its target.","contacts":"Support the pen on distal links only, including the thumb and another finger. Rolling around the shaft cannot reach the target direction.","scene":"desk","family":"in_hand","skill":"fingertip_rotation","shape":"marker turned end over end","column":3,"hand":3,"wide":"physics/pen_fingertip_turn-wide.webp","close":"physics/pen_fingertip_turn-close.webp","asset":"ycb_large_marker","models":{"2":{"fixed":false,"agent":{"task":"pen_fingertip_turn","native":true}},"3":{"fixed":false,"agent":{"task":"pen_fingertip_turn","native":true}},"4":{"fixed":false,"agent":{"task":"pen_fingertip_turn","native":true}}},"resets":[3,3,3]},{"id":"sphere_fine_turn","title":"Fine sphere rotation","object":"46 mm marked sphere","setup":"Lift the marked sphere from the hand lab table before making a small signed adjustment.","success":"Reach a seeded +20\u00b0 or \u221220\u00b0 target within 5\u00b0 of the full target orientation.","contacts":"The thumb tip and another tip oppose each other throughout rotation. The wrist locks and the ball stays off the palm and table.","scene":"hand_lab","family":"in_hand","skill":"precision_rotation","shape":"marked sphere, signed 20 degree turn","column":3,"hand":3,"wide":"physics/sphere_fine_turn-wide.webp","close":"physics/sphere_fine_turn-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"sphere_fine_turn","native":true}},"3":{"fixed":false,"agent":{"task":"sphere_fine_turn","native":true}},"4":{"fixed":false,"agent":{"task":"sphere_fine_turn","native":true}}},"resets":[3,3,3]},{"id":"cube_face","title":"Cube face reorientation","object":"YCB cube \u00b7 59 mm \u00b7 94 g","setup":"A colored cube lies on the assembly bench. Once it is held aloft, the wrist locks.","success":"Bring the initial local +X face to the initial +Z direction within 10\u00b0. Rotation about the target face normal is allowed.","contacts":"Sustain finger support throughout the face change. Palm support, external contact or excessive drift ends the trial.","scene":"assembly","family":"in_hand","skill":"face_reorientation","shape":"YCB cube, adjacent face exchange","column":4,"hand":4,"wide":"physics/cube_face-wide.webp","close":"physics/cube_face-close.webp","asset":"ycb_rubiks_cube","models":{"2":{"fixed":false,"agent":{"task":"cube_face","native":true}},"3":{"fixed":false,"agent":{"task":"cube_face","native":true}},"4":{"fixed":false,"agent":{"task":"cube_face","native":true}}},"resets":[3,3,3]},{"id":"switch_grasp","title":"Switch the supporting fingers","object":"46 mm free sphere","setup":"Pick up the sphere with thumb and index finger, then change which fingers bear the load.","success":"Finish with the thumb and middle or ring finger holding the ball while the index is clear.","contacts":"Keep at least one finger loaded throughout the transition, with no palm or external support.","scene":"hand_lab","family":"regrasp","skill":"switch_digits","shape":"sphere, change thumb-index to thumb-other","column":4,"hand":4,"wide":"physics/switch_grasp-wide.webp","close":"physics/switch_grasp-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"switch_grasp","native":true}},"3":{"fixed":false,"agent":{"task":"switch_grasp","native":true}},"4":{"fixed":false,"agent":{"task":"switch_grasp","native":true}}},"resets":[3,3,3]},{"id":"spring_knob","title":"Continuous spring-knob turn","object":"50 mm knob \u00b7 torsion spring","setup":"The hexagonal knob winds a torsion spring of 0.045 N\u00b7m/rad against an additional 0.015 N\u00b7m of friction.","success":"Complete one effective positive revolution and hold it against the spring. Backtracking more than 8\u00b0 ends the trial.","contacts":"Beyond the initial 3\u00b0, the thumb and another finger must load opposite sides at every physics step. Releasing under load ends the trial.","scene":"workbench","family":"mechanism","skill":"continuous_spring_turn","shape":"torsion-spring knob, no release","column":4,"hand":4,"wide":"physics/spring_knob-wide.webp","close":"physics/spring_knob-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"spring_knob","native":true}},"3":{"fixed":false,"agent":{"task":"spring_knob","native":true}},"4":{"fixed":false,"agent":{"task":"spring_knob","native":true}}},"resets":[3,3,3]},{"id":"driver_reorient","title":"Screwdriver repositioning","object":"Phillips No. 2 \u00b7 240 mm \u00b7 112.7 g","setup":"A long screwdriver lies on the maintenance bench. Its heavy grip and slim shaft define distinct contact regions.","success":"Pick the tool up by its handle, then redirect the shaft through 60\u00b0 within a 10\u00b0 tolerance.","contacts":"The fingers stay on the handle during in-hand motion. Contact with the shaft, bench or palm ends the trial.","scene":"workbench","family":"in_hand","skill":"in_hand_tool_reposition","shape":"Phillips screwdriver handle, change shaft direction","column":4,"hand":4,"wide":"physics/driver_reorient-wide.webp","close":"physics/driver_reorient-close.webp","asset":"ds_R264_01","models":{"2":{"fixed":false,"agent":{"task":"driver_reorient","native":true}},"3":{"fixed":false,"agent":{"task":"driver_reorient","native":true}},"4":{"fixed":false,"agent":{"task":"driver_reorient","native":true}}},"resets":[3,3,3]},{"id":"brick_pinch","title":"Small brick pinch","object":"32 \u00d7 16 \u00d7 10 mm brick","setup":"A narrow studded brick rests on the assembly bench.","success":"Lift the brick at least 60 mm and hold.","contacts":"Load opposing faces using the distal links of at least two distinct fingers.","scene":"assembly","family":"pickup","skill":"precision_pinch","shape":"small studded brick","column":null,"hand":3,"wide":"physics/brick_pinch-wide.webp","close":"physics/brick_pinch-close.webp","asset":"ds_R200_01","models":{"2":{"fixed":false,"agent":{"task":"brick_pinch","native":true}},"3":{"fixed":false,"agent":{"task":"brick_pinch","native":true}},"4":{"fixed":false,"agent":{"task":"brick_pinch","native":true}}},"resets":[3,3,3]},{"id":"brick_tripod","title":"Three-finger brick lift","object":"62 \u00d7 30 \u00d7 9 mm brick","setup":"A wider studded block provides room for a third load-bearing fingertip.","success":"Raise the brick at least 60 mm.","contacts":"At least three distal finger contacts are required, with two fingers on opposite faces.","scene":"assembly","family":"pickup","skill":"three_digit_grasp","shape":"wide studded brick, three distal contacts","column":null,"hand":3,"wide":"physics/brick_tripod-wide.webp","close":"physics/brick_tripod-close.webp","asset":"ds_R200_02","models":{"2":{"fixed":false,"agent":{"task":"brick_tripod","native":true}},"3":{"fixed":false,"agent":{"task":"brick_tripod","native":true}},"4":{"fixed":false,"agent":{"task":"brick_tripod","native":true}}},"resets":[3,3,3]},{"id":"tile_edge","title":"Edge-assisted tile pickup","object":"4 mm flat tile","setup":"A thin tile sits close to the working edge of the assembly table.","success":"Push it at least 5 mm over the edge while supported, then lift it 60 mm.","contacts":"Finger contact must establish the overhang. Grasp opposing faces with distal links during the lift.","scene":"assembly","family":"edge_pickup","skill":"edge_assisted_pinch","shape":"4 mm flat tile","column":null,"hand":3,"wide":"physics/tile_edge-wide.webp","close":"physics/tile_edge-close.webp","asset":"ds_R200_03","models":{"2":{"fixed":false,"agent":{"task":"tile_edge","native":true}},"3":{"fixed":false,"agent":{"task":"tile_edge","native":true}},"4":{"fixed":false,"agent":{"task":"tile_edge","native":true}}},"resets":[3,3,3]},{"id":"eraser_side","title":"Grasp an eraser by its sides","object":"120 \u00d7 60 \u00d7 40 mm eraser","setup":"The thick rectangular eraser has long, accessible parallel side faces.","success":"Raise the eraser 60 mm while holding its two long sides.","contacts":"Use opposing distal contacts on the long side faces with no palm or bench support.","scene":"desk","family":"pickup","skill":"parallel_side_grasp","shape":"thick rectangle, opposing long sides","column":null,"hand":3,"wide":"physics/eraser_side-wide.webp","close":"physics/eraser_side-close.webp","asset":"ds_R375_01","models":{"2":{"fixed":false,"agent":{"task":"eraser_side","native":true}},"3":{"fixed":false,"agent":{"task":"eraser_side","native":true}},"4":{"fixed":false,"agent":{"task":"eraser_side","native":true}}},"resets":[3,3,3]},{"id":"card_edge","title":"Edge-assisted card pickup","object":"86 \u00d7 54 \u00d7 3 mm card","setup":"A flat card lies near a desk lip and can be pushed into an overhang.","success":"Push the card at least 5 mm over the edge, then grasp and lift it 60 mm.","contacts":"The card needs finger and table contact during the edge phase and opposing distal contacts during the lift.","scene":"desk","family":"edge_pickup","skill":"edge_assisted_pinch","shape":"thin laminated card","column":null,"hand":3,"wide":"physics/card_edge-wide.webp","close":"physics/card_edge-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"card_edge","native":true}},"3":{"fixed":false,"agent":{"task":"card_edge","native":true}},"4":{"fixed":false,"agent":{"task":"card_edge","native":true}}},"resets":[3,3,3]},{"id":"stapler_press","title":"Press a stapler","object":"Spring-loaded desk stapler","setup":"The stapler rests freely on the desk. Pushing off-center can slide or tilt the base.","success":"Press the upper lever through approximately 95% of its target travel while the base stays stable.","contacts":"Keep a finger loaded on the upper lever during the hold.","scene":"desk","family":"mechanism","skill":"lever_press","shape":"spring lever on a free base","column":null,"hand":3,"wide":"physics/stapler_press-wide.webp","close":"physics/stapler_press-close.webp","asset":"nv_stapler","models":{"2":{"fixed":false,"agent":{"task":"stapler_press","native":true}},"3":{"fixed":false,"agent":{"task":"stapler_press","native":true}},"4":{"fixed":false,"agent":{"task":"stapler_press","native":true}}},"resets":[3,3,3]},{"id":"mug_handle","title":"Lift a mug by the handle","object":"386 g handled mug","setup":"The mug starts upright on a kitchen counter, with its offset handle accessible.","success":"Raise the mug by 60 mm with all hand contacts in the handle region.","contacts":"Use at least two distal links on the handle and keep all fingers off the main vessel.","scene":"kitchen","family":"pickup","skill":"handle_grasp","shape":"offset handle on ceramic mug","column":null,"hand":3,"wide":"physics/mug_handle-wide.webp","close":"physics/mug_handle-close.webp","asset":"ds_R085_01","models":{"2":{"fixed":false,"agent":{"task":"mug_handle","native":true}},"3":{"fixed":false,"agent":{"task":"mug_handle","native":true}},"4":{"fixed":false,"agent":{"task":"mug_handle","native":true}}},"resets":[3,3,3]},{"id":"bowl_rim","title":"Lift a bowl by the rim","object":"150 mm bowl \u00b7 455 g","setup":"The open, empty bowl rests on the kitchen counter. Its wide rim permits several approach angles.","success":"Lift the bowl 60 mm while keeping it within 15\u00b0 of upright.","contacts":"Load the upper rim with at least two distal links and maintain clearance from surrounding objects.","scene":"kitchen","family":"pickup","skill":"upright_rim_grasp","shape":"open round rim, upright carry","column":null,"hand":3,"wide":"physics/bowl_rim-wide.webp","close":"physics/bowl_rim-close.webp","asset":"ds_R081_01","models":{"2":{"fixed":false,"agent":{"task":"bowl_rim","native":true}},"3":{"fixed":false,"agent":{"task":"bowl_rim","native":true}},"4":{"fixed":false,"agent":{"task":"bowl_rim","native":true}}},"resets":[3,3,3]},{"id":"lid_open","title":"Open a hinged lid","object":"Hinged food container","setup":"The container base is free to move and the lid pivots about its hinge.","success":"Reach approximately 95% of the target lid travel, then release and let it settle with the base stable.","contacts":"Use finger contact on the lid and release the mechanism at the finish.","scene":"kitchen","family":"mechanism","skill":"hinged_lid_open","shape":"hinged lip on free container","column":null,"hand":3,"wide":"physics/lid_open-wide.webp","close":"physics/lid_open-close.webp","asset":"nv_food_container","models":{"2":{"fixed":false,"agent":{"task":"lid_open","native":true}},"3":{"fixed":false,"agent":{"task":"lid_open","native":true}},"4":{"fixed":false,"agent":{"task":"lid_open","native":true}}},"resets":[3,3,3]},{"id":"cap_fixed","title":"Turn a fixed-axis cap","object":"30 mm cap \u00b7 0.10 N\u00b7m","setup":"The cap rotates on a fixed bottle without axial travel.","success":"Turn the cap through 360\u00b0 of effective rotation, release and settle below 0.1 rad/s.","contacts":"Use finger contact to drive the cap and clear the fixture during the hold.","scene":"kitchen","family":"mechanism","skill":"fixed_axis_twist","shape":"round 30 mm cap on fixed axis","column":null,"hand":3,"wide":"physics/cap_fixed-wide.webp","close":"physics/cap_fixed-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"cap_fixed","native":true}},"3":{"fixed":false,"agent":{"task":"cap_fixed","native":true}},"4":{"fixed":false,"agent":{"task":"cap_fixed","native":true}}},"resets":[3,3,3]},{"id":"cap_thread","title":"Turn a threaded cap","object":"30 mm cap \u00b7 3 mm pitch","setup":"A constrained cap climbs a helical path as the hand turns it.","success":"Turn through 360\u00b0 with at least 2.7 mm of measured rise, then release and settle.","contacts":"The rotation and axial travel must both be achieved on the mechanism.","scene":"kitchen","family":"mechanism","skill":"threaded_twist","shape":"30 mm screw cap, 3 mm pitch","column":null,"hand":3,"wide":"physics/cap_thread-wide.webp","close":"physics/cap_thread-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"cap_thread","native":true}},"3":{"fixed":false,"agent":{"task":"cap_thread","native":true}},"4":{"fixed":false,"agent":{"task":"cap_thread","native":true}}},"resets":[3,3,3]},{"id":"knob_turn","title":"Turn a resisted knob","object":"40 mm hex knob \u00b7 0.5 N\u00b7m","setup":"The knob is mounted vertically on a fixed workbench post.","success":"Turn through 90\u00b0 against resistance, release and settle below 0.1 rad/s.","contacts":"Fingers drive the rotor and the hand clears the fixture at the finish.","scene":"workbench","family":"mechanism","skill":"fixed_axis_twist","shape":"40 mm hex knob, 0.5 Nm","column":null,"hand":3,"wide":"physics/knob_turn-wide.webp","close":"physics/knob_turn-close.webp","asset":"procedural","models":{"2":{"fixed":false,"agent":{"task":"knob_turn","native":true}},"3":{"fixed":false,"agent":{"task":"knob_turn","native":true}},"4":{"fixed":false,"agent":{"task":"knob_turn","native":true}}},"resets":[3,3,3]},{"id":"valve_turn","title":"Turn a lever valve","object":"Ball valve \u00b7 1.0 N\u00b7m","setup":"The fixed valve body carries a long lever that gives the hand a larger moment arm.","success":"Reach about 95% of a quarter turn, release and let the valve settle.","contacts":"Fingers can push or grasp the lever.","scene":"workbench","family":"mechanism","skill":"lever_turn","shape":"quarter-turn lever on a ball valve","column":null,"hand":3,"wide":"physics/valve_turn-wide.webp","close":"physics/valve_turn-close.webp","asset":"nv_ball_valve","models":{"2":{"fixed":false,"agent":{"task":"valve_turn","native":true}},"3":{"fixed":false,"agent":{"task":"valve_turn","native":true}},"4":{"fixed":false,"agent":{"task":"valve_turn","native":true}}},"resets":[3,3,3]},{"id":"ball_quarter","title":"Quarter-turn ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"The ball starts supported by bent fingers above the hand lab table.","success":"Accumulate +90\u00b0 of signed rotation about the wrist Z axis.","contacts":"Keep finger support without palm or external contact and remain within 40 mm of the starting ball position.","scene":"hand_lab","family":"in_hand","skill":"finger_rotation","shape":"free sphere, positive quarter turn","column":null,"hand":3,"wide":"physics/ball_quarter-wide.webp","close":"physics/ball_quarter-close.webp","asset":"procedural","models":{"2":{"fixed":true,"agent":{"task":"ball_quarter","native":true}},"3":{"fixed":true,"agent":{"task":"ball_quarter","native":true}},"4":{"fixed":true,"agent":{"task":"ball_quarter","native":true}}},"resets":[3,3,3]},{"id":"ball_reverse","title":"Reverse ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"The ball starts held under gravity with the wrist fixed.","success":"Accumulate \u2212360\u00b0 about the wrist Z axis. Forward motion offsets progress.","contacts":"Keep the ball on the fingers, off the palm and table, and within the allowed drift envelope.","scene":"hand_lab","family":"in_hand","skill":"finger_rotation","shape":"free sphere, negative full turn","column":null,"hand":3,"wide":"physics/ball_reverse-wide.webp","close":"physics/ball_reverse-close.webp","asset":"procedural","models":{"2":{"fixed":true,"agent":{"task":"ball_reverse","native":true}},"3":{"fixed":true,"agent":{"task":"ball_reverse","native":true}},"4":{"fixed":true,"agent":{"task":"ball_reverse","native":true}}},"resets":[3,3,3]},{"id":"ball_regrasp","title":"Relocate the index contact","object":"64 mm sphere \u00b7 50 g","setup":"The index begins at a known point on a sphere already held by the hand.","success":"Release the index for at least 60 ms and bring it back to a surface point at least 8 mm from its original location.","contacts":"Another finger must sustain the ball through the release. Finish with at least two fingers loaded.","scene":"hand_lab","family":"regrasp","skill":"contact_relocation","shape":"new index contact patch on sphere","column":null,"hand":3,"wide":"physics/ball_regrasp-wide.webp","close":"physics/ball_regrasp-close.webp","asset":"procedural","models":{"2":{"fixed":true,"agent":{"task":"ball_regrasp","native":true}},"3":{"fixed":true,"agent":{"task":"ball_regrasp","native":true}},"4":{"fixed":true,"agent":{"task":"ball_regrasp","native":true}}},"resets":[3,3,3]},{"id":"cloth_corner","title":"Lift a cloth corner","object":"Cotton handkerchief \u00b7 22.4 g","setup":"A roughly 40 cm square cotton cloth lies flat across the laundry worktop.","success":"Raise the selected corner at least 70 mm while the diagonally opposite corner remains at the work surface.","contacts":"Use a distal contact within 35 mm of the designated corner and retain table contact near the opposite one.","scene":"laundry","family":"deformable","skill":"cloth_corner_lift","shape":"unfixed woven square, corner lift","column":null,"hand":3,"wide":"physics/cloth_corner-wide.webp","close":"physics/cloth_corner-close.webp","asset":"ds2_V1101_01","models":{"2":{"fixed":false,"agent":{"task":"cloth_corner","native":true}},"3":{"fixed":false,"agent":{"task":"cloth_corner","native":true}},"4":{"fixed":false,"agent":{"task":"cloth_corner","native":true}}},"resets":[3,3,3]},{"id":"pump_press","title":"Press a dispenser pump","object":"Spring pump \u00b7 12 mm stroke","setup":"A free-standing dispenser sits on a laundry counter and can tip under a misaligned press.","success":"Depress the pump through approximately 95% of the target stroke while the bottle stays upright and in place.","contacts":"Maintain finger contact with the moving pump head.","scene":"laundry","family":"mechanism","skill":"axial_press","shape":"axial spring pump on free bottle","column":null,"hand":3,"wide":"physics/pump_press-wide.webp","close":"physics/pump_press-close.webp","asset":"nv_soap_dispenser","models":{"2":{"fixed":false,"agent":{"task":"pump_press","native":true}},"3":{"fixed":false,"agent":{"task":"pump_press","native":true}},"4":{"fixed":false,"agent":{"task":"pump_press","native":true}}},"resets":[3,3,3]}],"columns":{"2":[["bead_pinch","coin_pinch"],["badge_lateral","key_lateral"],["card_slide_pick"],["case_pivot"],["dial_limited","dial_regrasp"]],"3":[["tripod_ball","tripod_pen"],["block_reorient"],["cap_unscrew"],["pen_fingertip_turn"],["sphere_fine_turn"]],"4":[["ball_turn"],["cube_face"],["switch_grasp"],["spring_knob"],["driver_reorient"]]},"chunks":{},"meshes":{},"textures":{},"zero":{"trials":57,"successes":0},"version":"4.0.1","engine":{},"notices":"The MIT License\n\nCopyright \u00a9 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n\nMuJoCo 4.0.1 \u2014 Google DeepMind\n\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n\n\nWooden Chopsticks, ds_R084_01. NVIDIA USDCraft-10K, Apache-2.0.\nSource https://huggingface.co/datasets/nvidia/USDCraft-10K/tree/main/rigid/kitchen_dining/R084_chopsticks/01_wooden_chopsticks\nOriginal physx/01_wooden_chopsticks.usdc SHA-256 98bbed4bcce279360f19ca2c3148bf57335f36c5095a2befb151494f29819727.\nHandBench converted each independent stick's surface to metres, centred the mesh and reduced it to 1,200 triangles. Each body retains its own USD mass (7.673 g) and uses a convex contact hull. Nominal length 240 mm, blunt end 8 mm wide, tip about 3 mm.\n\n\nnv_scissors: derived from NVIDIA USDCraft-10K object ds_R045_01 (Standard Kitchen Scissors).\nSource: https://huggingface.co/datasets/nvidia/USDCraft-10K/tree/main/rigid/kitchen_dining/R045_kitchen_scissors/01_standard_kitchen_scissors  (file physx/model.usdc, sha256 7d0015cb4db4dab5394586513fb2535e7e544156fd5a34b2a74d486cd0f4ae84)\nLicense: Apache License 2.0 (as declared on the dataset card) - https://www.apache.org/licenses/LICENSE-2.0\nThe original is an AI-generated asset program output (see the dataset card).\nChanges made by HandBench (tools/ingest_usdcraft.py): converted USD -> MuJoCo MJCF, re-centred, visual meshes merged /\ndecimated and flat-coloured, collision replaced by convex hulls (CoACD), joint parameters converted and partly\nre-estimated, masses corrected where noted. Every change is listed in meta.json \"notes\".\n\n\npm_cabinet_40147: derived from PartNet-Mobility (SAPIEN) model 40147.\nFetched from https://github.com/haosulab/SAPIEN/tree/master/manualtest/partnet-mobility-dataset/40147 (public GitHub repo of the SAPIEN authors, no login).\nGeometry was rescaled, re-oriented and converted to MJCF by tools/ingest_partnet.py; collision shapes,\nmasses and joint parameters are HandBench estimates.\n\nLicense: PartNet-Mobility (SAPIEN) Terms of Use - non-commercial research/education; official downloads (sapien.ucsd.edu, HF sapien-sim/PartNetMobility) are gated behind registration/manual approval; underlying shapes derive from ShapeNet/PartNet and inherit their terms. NOT an open licence.\nTerms: https://sapien.ucsd.edu/about#term  |  https://huggingface.co/datasets/sapien-sim/PartNetMobility\nCite: Xiang et al., SAPIEN: A SimulAted Part-based Interactive ENvironment, CVPR 2020;\n      Mo et al., PartNet, CVPR 2019; Chang et al., ShapeNet, arXiv:1512.03012.\nDo not redistribute these files outside the terms above.\n\n\npm_cabinet_41083: derived from PartNet-Mobility (SAPIEN) model 41083.\nFetched from https://github.com/haosulab/SAPIEN/tree/master/manualtest/partnet-mobility-dataset/41083 (public GitHub repo of the SAPIEN authors, no login).\nGeometry was rescaled, re-oriented and converted to MJCF by tools/ingest_partnet.py; collision shapes,\nmasses and joint parameters are HandBench estimates.\n\nLicense: PartNet-Mobility (SAPIEN) Terms of Use - non-commercial research/education; official downloads (sapien.ucsd.edu, HF sapien-sim/PartNetMobility) are gated behind registration/manual approval; underlying shapes derive from ShapeNet/PartNet and inherit their terms. NOT an open licence.\nTerms: https://sapien.ucsd.edu/about#term  |  https://huggingface.co/datasets/sapien-sim/PartNetMobility\nCite: Xiang et al., SAPIEN: A SimulAted Part-based Interactive ENvironment, CVPR 2020;\n      Mo et al., PartNet, CVPR 2019; Chang et al., ShapeNet, arXiv:1512.03012.\nDo not redistribute these files outside the terms above.\n","packs":{"drawer_push_shut":["physics/27b0e4fef8bf5460190b35f3.json.gz","physics/0f9ccf0b466b5d535150472e.json.gz","physics/17acf2633d99ceac9be42f8b.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/fe2b4c5e69820e69afc2a35a.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"chopstick_lift":["physics/8964c79b37d9ea80fb1729a5.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/bea895cc9341b236c4d042ad.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/a6a23e08ef6786ea24fea6c5.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"scissors_cycle":["physics/c4235461b9d8381b4a02dea8.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/a0befb8bcd4adc457b9052ac.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"handwheel_angle":["physics/20bf9fe88e536fd1b07baf87.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/5d07021733fb22fafb10002a.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"handwheel_speed":["physics/34d29ae94115a20848088c73.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/5d07021733fb22fafb10002a.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"spinner_coast":["physics/dfb0356ca738848bcd140abc.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/2002cc6ecb780eaa11e59607.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"marker_to_palm":["physics/3128eee072daafceb45cc908.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/5d4c161964e8cdb19d5277f9.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"rolling_pin_pass":["physics/69c77585acbdf66d245039e3.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/4545f1b77d6253c3c7140691.json.gz","physics/b6b0cd8c8e210512a76a486c.json.gz","physics/cedbb623a70e5a9c7592a594.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"ball_speed":["physics/4f038b47b8431f3022e9ef74.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/4c0547cd0abc390c945e050e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cabinet_swing_shut":["physics/78ff0575334625d188dd23a0.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/34fd2acbff0f71d1661d5f1a.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cabinet_open":["physics/3cd03c61d38122bfefadc3ea.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/34fd2acbff0f71d1661d5f1a.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"drawer_open":["physics/3e07f5a1847707ec1a2b6373.json.gz","physics/0f9ccf0b466b5d535150472e.json.gz","physics/17acf2633d99ceac9be42f8b.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/fe2b4c5e69820e69afc2a35a.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cabinet_two_doors":["physics/9401798ba44b92f89b649702.json.gz","physics/0f9ccf0b466b5d535150472e.json.gz","physics/17acf2633d99ceac9be42f8b.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/fe2b4c5e69820e69afc2a35a.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cabinet_open_close":["physics/8b66f33ba8f3d2a9819241b1.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/34fd2acbff0f71d1661d5f1a.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"drawer_retrieve":["physics/6baa56e2ee93ee9797b638cf.json.gz","physics/17acf2633d99ceac9be42f8b.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/87b99bae649001d8893e7bea.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/6c28a3aac82c45e66c0816ab.json.gz","physics/b7d1c481a4beb4998dfe2387.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"tongs_lift_squeeze":["physics/847a34673318b6cfed111736.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/db17263defa63fde8f10e5ec.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"sprayer_lift_trigger":["physics/0dbb02b91f1e2bafc42bf65f.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/adece1dbf25152e322762d05.json.gz","physics/f48c50751e6eb8bf634f5d8c.json.gz","physics/7885588316880565b659c4be.json.gz","physics/16c3f0291f95f3f26fc56ae3.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"pliers_lift_squeeze":["physics/2fd4fc5bd07e1cd1ce00622b.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/22d4b3457b99f73f19f1475c.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"can_on_shelf":["physics/80ca6148987ca686dde953a7.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/b6b0cd8c8e210512a76a486c.json.gz","physics/59d71cf134fd8766c1690d24.json.gz","physics/7b2a5981c16aaf108775168e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"banana_on_plate":["physics/7309479ee818986f7107b6f2.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/a6a23e08ef6786ea24fea6c5.json.gz","physics/91fbe7c1724f9d0e496ebb88.json.gz","physics/ea811d58c8e3fea600638cd6.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"marker_into_case":["physics/0fe5332f3c7b65d4908827a1.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/a6189abc372de90a0dad5475.json.gz","physics/13cddfc9d64e9a288fc69bb5.json.gz","physics/e7ef5482667ab7497d4776a3.json.gz","physics/14b102372bfcb1f93ec702e1.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"spoon_on_board":["physics/a3c128d44d99f2536b440890.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/cedbb623a70e5a9c7592a594.json.gz","physics/ea811d58c8e3fea600638cd6.json.gz","physics/5e037e6b2ba1213e8eab06fd.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"driver_in_cradle":["physics/253c04451a580b0871eaa4ee.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/59d21b771f283a433f602b0a.json.gz","physics/55a8bbe06b5d079e7d9a7175.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"brick_in_parts_bin":["physics/772c69b6e01fd76a95a70c58.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/b7d1c481a4beb4998dfe2387.json.gz","physics/8fe9dc03b0a280aee5a31a00.json.gz","physics/df93cbb6691bdaad6333ca9b.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"ball_turn":["physics/ae61c9532188fffb4535e17e.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/4c0547cd0abc390c945e050e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"bead_pinch":["physics/025ed09b29ce040ee0b1276d.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/bdc0c4fd512f0a39c3799ada.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"coin_pinch":["physics/87c391d997ec049e2636dc7d.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/1fbd53f7cc35bebfcf1f790f.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"badge_lateral":["physics/3715eafe345d77cd472c056b.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/a506e65c4c4461e63ffd8218.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"key_lateral":["physics/ee9107bbba3ec6a9ffae43c0.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/af2d39596b23eb16f18137b9.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"card_slide_pick":["physics/ebca78cfcf37486f0f57b1c5.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/52ef7d3a8faa04f18350e97f.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"case_pivot":["physics/70a6be8fcc6aaf5c952c1aaa.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/633c3d93464d23bbe1ecd67b.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"dial_limited":["physics/85964e8a5d95ddd2f520229f.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/440d65503f3842ec7195df1f.json.gz","physics/345d65d68644f6535fd79cc6.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"dial_regrasp":["physics/c5fc03f291623e22ece4f5f1.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/345d65d68644f6535fd79cc6.json.gz","physics/dd62d497e2d4a8b3e81e88aa.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"tripod_ball":["physics/774fb393adfea657dccf6a92.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/dce396f8fedd1a46936dc95d.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"tripod_pen":["physics/931a23967e8305aa81e531fe.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/e7ef5482667ab7497d4776a3.json.gz","physics/14b102372bfcb1f93ec702e1.json.gz","physics/305a4dfef4ad966d414a9fbe.json.gz","physics/865057a5a992ce1287c99e16.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"block_reorient":["physics/7bbf52d519449c5477d01d4d.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/2032c20cae56fa51436d79b1.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cap_unscrew":["physics/d68a65b49f239c13b3ca934d.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/7b2a5981c16aaf108775168e.json.gz","physics/3c00a1366f810fcbd8a22565.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"pen_fingertip_turn":["physics/d064e443a777c3ce66695d53.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/e7ef5482667ab7497d4776a3.json.gz","physics/14b102372bfcb1f93ec702e1.json.gz","physics/305a4dfef4ad966d414a9fbe.json.gz","physics/865057a5a992ce1287c99e16.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"sphere_fine_turn":["physics/2950805d334fe6521543e51d.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/dce396f8fedd1a46936dc95d.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cube_face":["physics/5c7361c93fcfa9777309c57d.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/72a606a85616cd3b6d95bddb.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"switch_grasp":["physics/a69edb60fda45efcf1844a27.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/dce396f8fedd1a46936dc95d.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"spring_knob":["physics/397902ce708bcf7a42d58175.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/45f91cb7b33ce3dd62cacdbe.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"driver_reorient":["physics/45369645ca20a862972ec6d7.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/55a8bbe06b5d079e7d9a7175.json.gz","physics/092f2be5d3607c874950617f.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"brick_pinch":["physics/1974939eb1516e614d87ce66.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/b7d1c481a4beb4998dfe2387.json.gz","physics/df93cbb6691bdaad6333ca9b.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/aebdaf9a2f79b06a53e6bb97.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"brick_tripod":["physics/521a88ab0d91d185b1248a3f.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/f20d9dd4798a6fbeb5f2efc9.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"tile_edge":["physics/1c91dd8f9e147607614a64bb.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/687175d43e8aa5d053f4962f.json.gz","physics/a23602f7efa29cb8a63964a7.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"eraser_side":["physics/e86d93344f8ae390d4d201a0.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/13cddfc9d64e9a288fc69bb5.json.gz","physics/31490e34b89d7f5bbabcb15d.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"card_edge":["physics/2a8e9f76845b82e88d0bb0fc.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/b7b2007f606cc92c9cc7cf0c.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/5d5dc866ca4e8b7d0a378c14.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/e1f2f69cab71e0a6f877094a.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/93eb84f7227abd44eac47cd8.json.gz","physics/52ef7d3a8faa04f18350e97f.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"stapler_press":["physics/c283ff8dcb4de8b8274aecc3.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/4aa2efb3e33dd26951dff132.json.gz","physics/0e20077d6fe78f7ebd66fea8.json.gz","physics/91d67817a0ba3e8ea20475f1.json.gz","physics/0c5e2d2e1705a4217de3ae8f.json.gz","physics/e7ef5482667ab7497d4776a3.json.gz","physics/865057a5a992ce1287c99e16.json.gz","physics/04cbd14b87893fe8ec22c6df.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"mug_handle":["physics/6cb9a08b4639cfe4c22b0933.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/c13bdc7ea0dd13897a1c1ef0.json.gz","physics/a62e293c02eafab557cc0165.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"bowl_rim":["physics/d8fcfd4db09cd4a497386e2f.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/fe2b4c5e69820e69afc2a35a.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/a62e293c02eafab557cc0165.json.gz","physics/94e90c420b714ff86201c849.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"lid_open":["physics/275889857714e1767e125157.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/f87601d4d657a5e2e9738e30.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cap_fixed":["physics/88ecf5fc472536542e566d8a.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/7b2a5981c16aaf108775168e.json.gz","physics/78d44db7e84df933092925f2.json.gz","physics/6969346ed26053c019e2a5b7.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cap_thread":["physics/f6a6679d7769d12053263cd1.json.gz","physics/5c7ec94190abd20b8c4e3913.json.gz","physics/51a7a204a7b9d982b0acdf34.json.gz","physics/7aa91e56256000b42d162dd6.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/3c580f6bb1b4a555c6d8b621.json.gz","physics/2b0997a8d02fc1a55e115fdf.json.gz","physics/e6157beacc06335008c04f63.json.gz","physics/7b2a5981c16aaf108775168e.json.gz","physics/6969346ed26053c019e2a5b7.json.gz","physics/b8214b9a6b1f0cd5bb349aec.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"knob_turn":["physics/eed6b0936c511ed529753fba.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/9da16906d5064d1632191b9a.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/58a20919f0c078bab2972fa6.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/a9d976019be8d24b9574b4e7.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"valve_turn":["physics/12c6b9b43afcd34cb0e7d9ca.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/6521f5739292d6e1f27dda18.json.gz","physics/09b8faa2d7ace26c8db38e4a.json.gz","physics/bacf329fe8377122801b2c1a.json.gz","physics/b923a572248c23b845cb82ab.json.gz","physics/55a8bbe06b5d079e7d9a7175.json.gz","physics/dfb96b6d3d7e3e1ee5a3ba04.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"ball_quarter":["physics/ae7c17d1c7372c818f3258c5.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/4c0547cd0abc390c945e050e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"ball_reverse":["physics/6cd0cf0e1357466c05fea0e1.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/4c0547cd0abc390c945e050e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"ball_regrasp":["physics/ee66de067ac0cfe719348096.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/a6fb3da1653a87f048a6499b.json.gz","physics/bddab3cead93f4e738aabe90.json.gz","physics/4c0547cd0abc390c945e050e.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"cloth_corner":["physics/421abf8c8e29a0221aacd66f.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/7885588316880565b659c4be.json.gz","physics/16c3f0291f95f3f26fc56ae3.json.gz","physics/c7d8722dcdc88aec088ba9cf.json.gz","physics/27dcb0fa128a991362561d22.json.gz"],"pump_press":["physics/45d46c0d7efa36147a84a9d8.json.gz","physics/ff817af50b9cd76244eba346.json.gz","physics/f48c50751e6eb8bf634f5d8c.json.gz","physics/7885588316880565b659c4be.json.gz","physics/0912900a2225847d03ff102d.json.gz","physics/27dcb0fa128a991362561d22.json.gz"]}}
+    </script>
+    <script>
+      // Manual digit coordination for the task inspector. Four numbers per digit are
+// abduction and three flexion targets in radians. The thumb actuator block is last.
+const handActions = [
+  { tasks: "bead_pinch coin_pinch brick_pinch cloth_corner", label: "Pinch tips",
+    index: [-0.12, 1.15, 0.35, 0.35], thumb: [0.2, 0.95, 0.55, 0.52], extra: [0.06, 0.35, 0.70, 0.67] },
+  { tasks: "badge_lateral key_lateral card_edge card_slide_pick tile_edge", label: "Close lateral pinch",
+    index: [0, 0.65, 0.98, 0.80], thumb: [-0.04, 0.89, 0.44, 0.22], extra: [0, 0.72, 0.71, 0.53] },
+  { tasks: "tripod_pen tripod_ball brick_tripod marker_into_case", label: "Oppose fingertips",
+    index: [-0.12, 0.87, 0.49, 0.35], thumb: [0.14, 0.96, 0.50, 0.41], middle: [0.11, 0.81, 0.53, 0.34], extra: [0.12, 0.61, 0.75, 0.66] },
+  { tasks: "cabinet_swing_shut drawer_push_shut rolling_pin_pass", label: "Set pressing fingers",
+    index: [0, 0.05, 0.07, 0.07], thumb: [0, 0.39, 0.24, 0.15], extra: [0, 0.09, 0.11, 0.09] },
+  { tasks: "stapler_press pump_press", label: "Point the index",
+    index: [0, 0.04, 0.05, 0.04], thumb: [0.10, 0.58, 0.34, 0.16], extra: [0.04, 0.78, 0.67, 0.48] },
+  { tasks: "cabinet_open drawer_open cabinet_two_doors cabinet_open_close drawer_retrieve mug_handle lid_open", label: "Hook the handle",
+    index: [0, 0.62, 1.14, 0.85], thumb: [0.13, 0.68, 0.35, 0.22], extra: [0.03, 0.65, 1.08, 0.80] },
+  { tasks: "handwheel_angle handwheel_speed valve_turn spring_knob knob_turn cap_fixed cap_thread cap_unscrew dial_limited dial_regrasp bowl_rim", label: "Grip the rim",
+    index: [-0.14, 0.88, 0.69, 0.46], thumb: [0.18, 0.79, 0.57, 0.33], middle: [0.02, 0.75, 0.73, 0.48], extra: [0.16, 0.69, 0.70, 0.48] },
+  { tasks: "sprayer_lift_trigger spinner_coast", label: "Flex the index",
+    index: [-0.07, 0.63, 1.04, 0.62], thumb: [0.11, 0.62, 0.40, 0.33], extra: [0.03, 1.02, 0.90, 0.72] },
+  { tasks: "scissors_cycle pliers_lift_squeeze tongs_lift_squeeze", label: "Squeeze handles",
+    index: [-0.16, 0.86, 0.76, 0.51], thumb: [0.18, 0.84, 0.53, 0.40], extra: [0.09, 0.91, 0.83, 0.60] },
+  { tasks: "can_on_shelf banana_on_plate spoon_on_board driver_in_cradle brick_in_parts_bin eraser_side case_pivot", label: "Wrap around object",
+    index: [-0.06, 0.98, 0.84, 0.62], thumb: [0.12, 0.84, 0.55, 0.45], extra: [0.07, 1.08, 0.91, 0.70] },
+  { tasks: "ball_turn ball_quarter ball_reverse ball_speed sphere_fine_turn cube_face block_reorient pen_fingertip_turn driver_reorient", label: "Roll finger pads",
+    delta: true, index: [-0.07, 0.20, 0.11, 0.05], thumb: [0.04, -0.10, -0.06, -0.04], extra: [0.03, -0.06, 0.04, 0.03] },
+  { tasks: "ball_regrasp switch_grasp marker_to_palm", label: "Unload the index",
+    delta: true, index: [0.04, -0.27, -0.20, -0.12], thumb: [0.02, 0.09, 0.05, 0.04], extra: [-0.02, 0.12, 0.07, 0.05] },
+  { tasks: "chopstick_lift", label: "Narrow shaft grip", tool: true },
+];
+const actionByTask = new Map(handActions.flatMap(a => a.tasks.split(" ").map(id => [id, a])));
+
+function manualTargets(task, spec, value) {
+  const action = actionByTask.get(task), initial = spec.state.ctrl;
+  if (action.tool) {
+    const { spread, load } = spec.agent.poses;
+    if (value < 0.25) return initial.map((v, i) => v + 4 * value * (spread.joints[i] - v));
+    return spread.joints.map((v, i) => v + (value - 0.25) / 0.75 * (load.joints[i] - v));
+  }
+  return initial.map((v, i) => {
+    const digit = Math.floor(i / 4), thumb = i >= initial.length - 4;
+    const row = thumb ? action.thumb : !digit ? action.index : digit === 1 && action.middle ? action.middle : action.extra;
+    const angle = row[i % 4];
+    return action.delta ? v + value * angle : v + value * (angle - v);
+  });
+}
+
+// Browser counterpart of the native drawer policy and the force-limited Cartesian wrist.
+class FingerPolicy {
+  constructor(view) {
+    Object.assign(this, {
+      view,
+      config: view.spec.agent,
+      T: view.T,
+      phase: "Align",
+      hold: 0,
+      ticks: 0,
+      result: "",
+      touched: false,
+    });
+    const { d, spec, M } = view;
+    this.wrench = new M.DoubleBuffer(6);
+    this.pos = this.vec(d.mocap_pos, 3 * spec.mocap);
+    this.quat = this.readQuat(d.mocap_quat, 4 * spec.mocap);
+    this.v = this.vec([0, 0, 0], 0);
+    this.w = this.v.clone();
+    this.loaded = new Set();
+    this.peak = 0;
+    d.eq_active[spec.weld] = 0;
+    M.mj_forward(view.m, d);
+  }
+  vec(arr, i) {
+    return new this.T.Vector3().fromArray(arr, i);
+  }
+  readQuat(arr, i) {
+    return new this.T.Quaternion(arr[i + 1], arr[i + 2], arr[i + 3], arr[i]);
+  }
+  rotation(from, to) {
+    const diff = from.clone().invert().multiply(to);
+    const v = new this.T.Vector3(diff.x, diff.y, diff.z);
+    if (diff.w < 0) v.negate();
+    const n = v.length();
+    return n < 1e-10 ? v : v.multiplyScalar((2 * Math.atan2(n, Math.abs(diff.w))) / n);
+  }
+  move(delta, goal, targets, followCommand = false) {
+    const { d, m, spec } = this.view;
+    const current = this.readQuat(d.xquat, 4 * spec.wrist);
+    const prior = this.pos.clone(),
+      priorQ = this.quat.clone(),
+      wrist = this.vec(d.xpos, 3 * spec.wrist);
+    this.pos.add(delta).sub(wrist).clampLength(0, 0.03).add(wrist);
+    const reference = followCommand ? priorQ : current;
+    const worldDelta = goal.clone().multiply(reference.clone().invert());
+    const correction = new this.T.Quaternion().rotateTowards(worldDelta, 0.05);
+    this.quat.premultiply(correction);
+    this.quat = current.clone().rotateTowards(this.quat, 0.35);
+    this.v = this.pos.clone().sub(prior).multiplyScalar(50);
+    this.w = this.rotation(priorQ, this.quat).multiplyScalar(50);
+    this.pos.toArray(d.mocap_pos, 3 * spec.mocap);
+    d.mocap_quat.set([this.quat.w, this.quat.x, this.quat.y, this.quat.z], 4 * spec.mocap);
+    for (let i = 0; i < m.nu; i++) {
+      d.ctrl[i] += Math.max(-0.04, Math.min(0.04, targets[i] - d.ctrl[i]));
+    }
+  }
+  integrate() {
+    const { d, m, M, spec, substeps } = this.view,
+      a = this.config,
+      b = spec.wrist;
+    const linear = this.vec(m.dof_damping, a.wristDof).multiply(this.v);
+    const angular = this.vec(m.dof_damping, a.wristDof + 3).multiply(this.w);
+    for (let s = 0; s < substeps; s++) {
+      const current = this.readQuat(d.xquat, 4 * b);
+      const force = this.pos
+        .clone()
+        .sub(this.vec(d.xpos, 3 * b))
+        .multiplyScalar(a.kp)
+        .clampLength(0, a.force)
+        .add(linear);
+      const torque = this.rotation(current, this.quat)
+        .multiplyScalar(a.kr)
+        .clampLength(0, a.torque)
+        .add(angular)
+        .applyQuaternion(current);
+      force.toArray(d.xfrc_applied, 6 * b);
+      torque.toArray(d.xfrc_applied, 6 * b + 3);
+      M.mj_step(m, d);
+    }
+    M.mj_forward(m, d);
+  }
+  step() {
+    if (!this.result) {
+      this.command();
+      this.integrate();
+      this.measure();
+    }
+  }
+  close() {
+    this.wrench.delete();
+  }
+}
+
+class DrawerPolicy extends FingerPolicy {
+  constructor(view) {
+    super(view);
+    this.target = new Set(this.config.target);
+    this.cabinet = new Set(this.config.cabinet);
+    this.goal = new this.T.Quaternion(Math.SQRT1_2, Math.SQRT1_2, 0, 0);
+    this.clear = false;
+  }
+  command() {
+    const { d, m, spec } = this.view,
+      a = this.config;
+    const current = this.readQuat(d.xquat, 4 * spec.wrist),
+      center = new this.T.Vector3();
+    for (const id of a.pads) center.add(this.vec(d.geom_xpos, 3 * id));
+    center.divideScalar(a.pads.length);
+    const handle = this.vec(d.site_xpos, 3 * a.handle),
+      travel = d.qpos[a.slide];
+    if (a.pads.length === 1) handle.z += 0.013;
+    if (a.pads.length === 3) handle.add(new this.T.Vector3(0, 0.02, -0.072));
+    let desired, limit;
+    if (this.phase === "Align") {
+      desired = handle.clone().add(new this.T.Vector3(0, -0.061, 0.001));
+      limit = 0.0028;
+      if (current.angleTo(this.goal) < 0.035 && center.distanceTo(desired) < 0.006) this.phase = "Reach";
+    } else if (this.phase === "Reach" || this.phase === "Push") {
+      if (this.phase === "Reach") {
+        center.z = d.geom_xpos[3 * a.pads[0] + 2];
+        if (this.loaded.size) this.phase = "Push";
+      }
+      desired = handle.clone().add(new this.T.Vector3(0, 0.012, 0.001));
+      limit = travel > 0.018 ? a.speed * 0.02 : 0.0009;
+      if (travel <= 0.004 && this.loaded.size) {
+        this.phase = "Withdraw";
+        this.retreat = handle.clone().add(new this.T.Vector3(0, -0.083, 0.031));
+      }
+    } else {
+      desired = this.retreat;
+      limit = 0.0023;
+    }
+    const delta = desired.clone().sub(center).multiplyScalar(0.45).clampLength(0, limit);
+    if (this.phase === "Withdraw" && !this.loaded.size && center.y < handle.y - 0.038) this.clear = true;
+    const pose = this.phase === "Withdraw" && !this.clear ? "Push" : this.phase;
+    this.move(delta, this.goal, a.poses[pose]);
+  }
+  status() {
+    const gap = Math.max(0, this.view.d.qpos[this.config.slide] * 1000).toFixed(1);
+    const contact = this.loaded.size ? " · " + [...this.loaded].join(" + ") : "";
+    return (this.result || this.phase) + contact + " · " + gap + " mm · hold " + this.hold + "/25";
+  }
+  measure() {
+    const { d, m, M } = this.view,
+      a = this.config,
+      all = d.contact;
+    this.loaded.clear();
+    let anyCabinet = false,
+      depth = 0;
+    try {
+      for (let i = 0; i < all.size(); i++) {
+        const c = all.get(i);
+        try {
+          const digit = a.finger[c.geom1] || a.finger[c.geom2],
+            other = a.finger[c.geom1] ? c.geom2 : c.geom1;
+          if (digit && this.cabinet.has(other)) {
+            anyCabinet = true;
+            if (this.target.has(other)) {
+              M.mj_contactForce(m, d, i, this.wrench);
+              if (this.wrench.GetView()[0] > 1e-5) {
+                depth = Math.max(depth, -c.dist);
+                if (["index", "middle", "ring", "thumb"].includes(digit)) this.loaded.add(digit);
+              }
+            }
+          }
+        } finally {
+          c.delete();
+        }
+      }
+    } finally {
+      all.delete();
+    }
+    const closed = d.qpos[a.slide] <= 0.004;
+    this.touched ||= closed && this.loaded.size > 0;
+    this.peak = Math.max(this.peak, this.loaded.size);
+    this.hold =
+      this.touched && closed && !anyCabinet && Math.abs(d.qvel[a.slideDof]) < 0.012 ? this.hold + 1 : 0;
+    this.ticks++;
+    if (depth > 0.004) this.result = "Penetration";
+    else if (this.hold >= 25) this.result = "Success";
+    else if (this.ticks >= 500) this.result = "Timeout";
+  }
+}
+
+// All poses address hand actuators. Both shafts and the cube remain free bodies.
+class ChopstickPolicy extends FingerPolicy {
+  constructor(view) {
+    super(view);
+    const a = this.config, d = view.d;
+    this.origin = this.vec(d.xpos, 3 * a.shafts[0]).lerp(this.vec(d.xpos, 3 * a.shafts[1]), 0.5);
+    this.origin.z = 0;
+    this.initialZ = d.xpos[3 * a.cube + 2];
+    this.dz = 0;
+    this.stage = this.tick = this.slip = this.purchase = 0;
+    this.contact = [false, false, false, false];
+    this.reference = this.pos.clone();
+    this.rotationGoal = this.quat.clone();
+    this.joints = Array.from(d.ctrl);
+    this.phase = a.stages[0][0];
+  }
+  command() {
+    const a = this.config, [name, pose, duration, dz] = a.stages[this.stage];
+    this.phase = name;
+    if (!this.tick) {
+      this.start = this.reference.clone();
+      this.startQuat = this.rotationGoal.clone();
+      this.startJoints = this.joints.slice();
+    }
+    const p = a.poses[pose];
+    let u = Math.min(1, ++this.tick / duration);
+    u = u * u * (3 - 2 * u);
+    const goal = this.vec(p.wrist, 0).add(this.origin);
+    goal.z += dz;
+    const position = this.start.clone().lerp(goal, u);
+    this.rotationGoal = this.startQuat.clone().slerp(this.readQuat(p.quat, 0), u);
+    this.joints = this.startJoints.map((v, i) => v + u * (p.joints[i] - v));
+    this.move(position.clone().sub(this.pos).clampScalar(-0.006, 0.006), this.rotationGoal, this.joints, true);
+    this.reference = position;
+    this.purchase = this.contact.every(Boolean) ? this.purchase + 1 : 0;
+    if (name === "Lift" && this.tick > 12) {
+      this.slip = this.contact.every(Boolean) ? 0 : this.slip + 1;
+      if (this.slip >= 8) this.result = "Grip lost during lift";
+    }
+    if (this.tick >= duration) {
+      if (name === "Load both sticks" && this.purchase < 3) {
+        if (this.tick >= duration + 20) this.result = "Two-tip grip not secured";
+      } else if (name === "Hold") this.result = "Hold criterion missed";
+      else { this.stage++; this.tick = 0; }
+    }
+  }
+  measure() {
+    const { d, m, M } = this.view, a = this.config, all = d.contact;
+    this.contact.fill(false);
+    let clean = true, supported = false, depth = 0;
+    try {
+      for (let i = 0; i < all.size(); i++) {
+        const c = all.get(i);
+        try {
+          const pair = [c.geom1, c.geom2];
+          if (!pair.some(g => a.rods.includes(g) || a.payload.includes(g))) continue;
+          M.mj_contactForce(m, d, i, this.wrench);
+          if (this.wrench.GetView()[0] <= 1e-5) continue;
+          for (const [side, g] of pair.entries()) {
+            const other = pair[1 - side], rod = a.rods.indexOf(g);
+            if (!a.payload.includes(other) && !a.rods.includes(other)) depth = Math.max(depth, -c.dist);
+            if (a.payload.includes(g)) {
+              const r = a.rods.indexOf(other);
+              if (r >= 0 && this.vec(c.pos, 0).distanceTo(this.vec(d.site_xpos, 3 * a.tips[r])) <= a.goal[1])
+                this.contact[r + 2] = true;
+              else clean = false;
+            } else if (rod >= 0) {
+              if (["thumb", "index", "middle", "ring"].includes(a.finger[other])) this.contact[rod] = true;
+              else if (!a.finger[other] && !a.payload.includes(other) && !a.rods.includes(other)) supported = true;
+            }
+          }
+        } finally { c.delete(); }
+      }
+    } finally { all.delete(); }
+    this.dz = d.xpos[3 * a.cube + 2] - this.initialZ;
+    this.hold = this.contact.every(Boolean) && this.dz >= a.goal[0] && clean && !supported ? this.hold + 1 : 0;
+    if (depth > 0.004) this.result = "Penetration";
+    else if (this.dz < -0.04) this.result = "Dropped";
+    else if (this.hold >= 25) this.result = "Success";
+  }
+  status() {
+    const tips = Number(this.contact[2]) + Number(this.contact[3]);
+    return (this.result || this.phase) + " · tips on cube " + tips + "/2 · lift " + (1000 * this.dz).toFixed(1) + " mm";
+  }
+}
+
+// The native simulator scores the episode. WASM reconstructs the measured geometry at each sample.
+const runnerReady = location.protocol === "file:" ? Promise.resolve(false) :
+  fetch("runner.json", {cache: "no-store"}).then(r => r.ok && r.json())
+    .then(info => info?.native === true).catch(() => false);
+
+class NativeTrialView {
+  constructor(view, run, source) {
+    this.view = view;
+    this.run = run;
+    this.source = source;
+    this.frame = 0;
+    this.result = "";
+    this.digits = ["index", "middle", "ring"].slice(0, run.hand - 1).concat("thumb");
+    const bytes = Uint8Array.from(atob(run.qpos), c => c.charCodeAt(0));
+    if (run.nq !== view.m.nq || bytes.length !== 4 * run.nq * (run.steps + 1) ||
+        run.metrics.length !== run.steps + 1 || run.dt !== 0.02)
+      throw Error("The recorded trajectory does not match this model.");
+    this.positions = new Float32Array(bytes.buffer);
+    view.d.mocap_pos.set(run.mocap_pos);
+    view.d.mocap_quat.set(run.mocap_quat);
+    this.apply();
+  }
+  apply() {
+    const {M, m, d} = this.view, {nq} = this.run;
+    d.qpos.set(this.positions.subarray(this.frame * nq, (this.frame + 1) * nq));
+    M.mj_forward(m, d);
+  }
+  seek(frame) {
+    this.frame = Math.max(0, Math.min(this.run.steps, frame));
+    this.result = this.frame === this.run.steps ? this.run.result : "";
+    this.apply();
+  }
+  rewind() { this.seek(0); }
+  step() {
+    if (this.result) return;
+    this.frame++;
+    this.apply();
+    if (this.frame === this.run.steps) this.result = this.run.result;
+  }
+  status() {
+    const [phase, mask, , hold] = this.run.metrics[this.frame];
+    const pads = this.digits.filter((_, i) => mask & (1 << i)).join(" + ");
+    const state = this.result ? (this.run.success ? "Success" : "Failed · " + this.result.replaceAll("_", " ")) : this.run.phases[phase];
+    return this.source + " · Seed " + this.run.seed + " · " + state + " · " +
+      (pads || "no digit contact") + " · hold " + hold + "/25";
+  }
+  close() {}
+}
+
+// Both the CAD surfaces and the optional collision overlay track MuJoCo's body transforms.
+const loadedPacks = new Map();
+function loadPack(url) {
+  if (!loadedPacks.has(url)) {
+    const request = (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw Error("Model resource unavailable: " + url);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const blob = new Blob([bytes]);
+      const stream =
+        bytes[0] === 31 && bytes[1] === 139
+          ? blob.stream().pipeThrough(new DecompressionStream("gzip"))
+          : blob.stream();
+      const resources = await new Response(stream).json();
+      for (const [pool, values] of Object.entries(resources)) {
+        if (pool === "models") {
+          for (const [id, models] of Object.entries(values)) {
+            const task = find(id);
+            for (const [hand, spec] of Object.entries(models)) Object.assign(task.models[hand], spec);
+          }
+        } else {
+          Object.assign(DB[pool], values);
+        }
+      }
+    })().catch((error) => {
+      loadedPacks.delete(url);
+      throw error;
+    });
+    loadedPacks.set(url, request);
+  }
+  return loadedPacks.get(url);
+}
+
+async function unpack(encoded) {
+  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+let runtimePromise;
+function runtime() {
+  if (!runtimePromise)
+    runtimePromise = (async () => {
+      const [wasm, glue, graphics] = await Promise.all(Object.values(DB.engine).map(unpack));
+      const decoder = new TextDecoder();
+      const moduleURL = URL.createObjectURL(new Blob([glue], { type: "text/javascript" }));
+      try {
+        const { default: load } = await import(moduleURL);
+        const M = await load({ wasmBinary: wasm, locateFile: () => "embedded.wasm" });
+        const T = {};
+        new Function("exports", decoder.decode(graphics))(T);
+        return { M, T };
+      } finally {
+        URL.revokeObjectURL(moduleURL);
+      }
+    })().catch((e) => {
+      runtimePromise = null;
+      throw e;
+    });
+  return runtimePromise;
+}
+
+class PhysicsView {
+  constructor(M, T, spec, task, host) {
+    Object.assign(this, { M, T, spec, task, host });
+    this.angles = { az: -1.12, el: 0.43, dist: spec.fixed ? 0.46 : 0.77 };
+    this.playing = false;
+    this.lastFrame = 0;
+    this.nextSeed = 1000;
+    this.owner = new AbortController();
+  }
+  async init() {
+    const { M, T, spec } = this;
+    const pieces = await Promise.all(spec.parts.map((k) => unpack(DB.chunks[k])));
+    if (this.closed) return;
+    const binary = new Uint8Array(pieces.reduce((n, p) => n + p.length, 0));
+    let offset = 0;
+    for (const part of pieces) {
+      binary.set(part, offset);
+      offset += part.length;
+    }
+    const vfs = new M.MjVFS();
+    try {
+      vfs.addBuffer("task.mjb", binary);
+      this.m = M.MjModel.from_binary_path("task.mjb", vfs);
+    } finally {
+      vfs.delete();
+    }
+    if (!this.m) throw Error("MuJoCo could not open this model.");
+    this.d = new M.MjData(this.m);
+    this.substeps = Math.max(1, Math.round(0.02 / this.m.opt.timestep));
+    this.scene = new T.Scene();
+    this.scene.background = new T.Color(0xe4e7e4);
+    this.camera = new T.PerspectiveCamera(38, 1, 0.008, 7);
+    this.camera.up.set(0, 0, 1);
+    this.renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+    this.canvas = this.renderer.domElement;
+    this.canvas.ariaLabel = "Interactive furnished workspace. Drag to orbit or scroll to zoom.";
+    this.canvas.tabIndex = 0;
+    this.host.replaceChildren(this.canvas);
+    this.scene.add(new T.HemisphereLight(0xffffff, 0xb4c2c9, 1.7));
+    const sun = new T.DirectionalLight(0xffffff, 1.65);
+    sun.position.set(2, -3, 5);
+    this.scene.add(sun);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = T.PCFSoftShadowMap;
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(768, 768);
+    Object.assign(sun.shadow.camera, {
+      left: -0.78,
+      right: 0.78,
+      top: 0.78,
+      bottom: -0.78,
+      near: 0.01,
+      far: 8,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.bias = -0.0002;
+    sun.shadow.normalBias = 0.0004;
+    this.collisions = new T.Group();
+    this.collisions.visible = false;
+    this.scene.add(this.collisions);
+    this.surfaces = new T.Group();
+    this.scene.add(this.surfaces);
+    this.bodyNodes = new Map();
+    this.surfaceMeshes = new Map();
+    this.surfaceMaps = new Map();
+    this.meshes = [];
+    this.targets = [];
+    this.alloc = [];
+    this.colors = {};
+    const m = this.m;
+    for (let i = 0; i < m.ngeom; i++) {
+      const role = spec.roles[i];
+      if (role === "floor") continue;
+      const type = m.geom_type[i],
+        size = m.geom_size.slice(i * 3, i * 3 + 3);
+      let geo;
+      if (type === 2) geo = new T.SphereGeometry(size[0], 28, 20);
+      else if (type === 3) {
+        geo = new T.CapsuleGeometry(size[0], size[1] * 2, 6, 18);
+        geo.rotateX(Math.PI / 2);
+      } else if (type === 4) {
+        geo = new T.SphereGeometry(1, 24, 16);
+        geo.scale(...size);
+      } else if (type === 5) {
+        geo = new T.CylinderGeometry(size[0], size[0], size[1] * 2, 40);
+        geo.rotateX(Math.PI / 2);
+      } else if (type === 6) geo = new T.BoxGeometry(...size.map((x) => 2 * x));
+      else if (type === 7) {
+        const id = m.geom_dataid[i],
+          va = m.mesh_vertadr[id],
+          fa = m.mesh_faceadr[id];
+        geo = new T.BufferGeometry();
+        geo.setAttribute(
+          "position",
+          new T.Float32BufferAttribute(m.mesh_vert.slice(3 * va, 3 * (va + m.mesh_vertnum[id])), 3),
+        );
+        geo.setIndex(Array.from(m.mesh_face.slice(3 * fa, 3 * (fa + m.mesh_facenum[id]))));
+        geo.computeVertexNormals();
+      } else continue;
+      const color =
+        role === "target"
+          ? 0x296b9f
+          : role === "table"
+            ? 0xbfc7bf
+            : role === "fixture"
+              ? 0x758682
+              : spec.tips.includes(i)
+                ? 0xc98955
+                : 0xf2f1eb;
+      const material = this.material(color);
+      const mesh = new T.Mesh(geo, material);
+      mesh.matrixAutoUpdate = false;
+      this.collisions.add(mesh);
+      this.alloc.push(geo);
+      this.meshes.push([mesh, i]);
+      if (role === "target") {
+        this.targets.push(i);
+        if (type === 2) {
+          const dotGeo = new T.SphereGeometry(size[0] * 0.095, 12, 8);
+          const dot = new T.Mesh(dotGeo, this.material(0xffbd69));
+          dot.position.set(size[0] * 0.96, 0, 0);
+          mesh.add(dot);
+          this.alloc.push(dotGeo);
+        }
+      }
+    }
+    this.loadSurfaces();
+    if (m.nflex) {
+      const geo = new T.BufferGeometry(),
+        xyz = Array.from(this.d.flexvert_xpos);
+      geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+      geo.setIndex(Array.from(m.flex_elem));
+      this.flex = new T.Mesh(geo, this.material(0x548aa6));
+      this.flex.frustumCulled = false;
+      this.scene.add(this.flex);
+      this.alloc.push(geo);
+    }
+    this.reset();
+    const center = new T.Vector3();
+    if (this.targets.length) {
+      for (const i of this.targets) center.add(new T.Vector3(...this.d.geom_xpos.slice(3 * i, 3 * i + 3)));
+      center.divideScalar(this.targets.length);
+    }
+    if (!spec.fixed) center.z = Math.max(0.11, center.z + 0.11);
+    if (this.task.scene === "storage") {
+      center.set(0.025, 0.05, 0.39);
+      this.angles = { az: -1.08, el: 0.31, dist: 1.52 };
+    }
+    if (spec.agent?.task === "drawer_push_shut") {
+      center.set(0.17, -0.225, 0.625);
+      this.angles = { az: -0.66, el: 0.48, dist: 0.67 };
+    } else if (spec.agent?.task === "chopstick_lift") {
+      center.set(0, 0, 0.045);
+      this.angles = { az: -1.62, el: 0.67, dist: 0.37 };
+    }
+    this.center = center;
+    if (spec.agent?.native) this.focusTrial(spec.agent.trial);
+    this.updateCamera();
+    this.resize = new ResizeObserver(() => {
+      if (this.closed) return;
+      const w = this.host.clientWidth,
+        h = this.host.clientHeight;
+      if (w && h) {
+        this.renderer.setSize(w, h, false);
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.draw();
+      }
+    });
+    this.resize.observe(this.host);
+    const opts = { signal: this.owner.signal };
+    let drag = null;
+    this.canvas.addEventListener(
+      "pointerdown",
+      (e) => {
+        drag = [e.clientX, e.clientY];
+        this.canvas.setPointerCapture(e.pointerId);
+      },
+      opts,
+    );
+    this.canvas.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!drag) return;
+        this.orbit((drag[0] - e.clientX) * 0.008, (e.clientY - drag[1]) * 0.007);
+        drag = [e.clientX, e.clientY];
+      },
+      opts,
+    );
+    this.canvas.addEventListener(
+      "lostpointercapture",
+      () => {
+        drag = null;
+      },
+      opts,
+    );
+    this.canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        this.zoom(Math.exp(e.deltaY * 0.001));
+      },
+      { ...opts, passive: false },
+    );
+    this.canvas.addEventListener(
+      "keydown",
+      (e) => {
+        const change = {
+          ArrowLeft: [-0.15, 0],
+          ArrowRight: [0.15, 0],
+          ArrowUp: [0, 0.1],
+          ArrowDown: [0, -0.1],
+        }[e.key];
+        if (change) {
+          e.preventDefault();
+          this.orbit(...change);
+        }
+        if (e.key === "+" || e.key === "=") this.zoom(0.86);
+        if (e.key === "-") this.zoom(1.16);
+      },
+      opts,
+    );
+    this.draw();
+  }
+  focusTrial(run) {
+    this.center.fromArray(run.focus);
+    const storage = this.task.scene === "storage", place = this.task.family === "placement";
+    if (place) {
+      this.center.x = (this.center.x + run.goal[0]) / 2;
+      this.center.y = (this.center.y + run.goal[1]) / 2;
+    }
+    const wide = this.task.id === "rolling_pin_pass" || this.task.id === "cloth_corner";
+    this.angles = {az: storage ? -0.98 : -1.34, el: storage ? 0.34 : 0.56,
+      dist: storage ? 0.88 : place || wide ? 0.60 : this.spec.fixed ? 0.34 : 0.41};
+    this.updateCamera();
+  }
+  loadSurfaces() {
+    const { T } = this;
+    const typed = (str, Type) => new Type(Uint8Array.from(atob(str), (c) => c.charCodeAt(0)).buffer);
+    for (const s of this.spec.surfaces) {
+      let geom;
+      const v = s.s;
+      if (s.t === 0) geom = new T.PlaneGeometry(6, 6);
+      else if (s.t === 2) geom = new T.SphereGeometry(v[0], 28, 18);
+      else if (s.t === 3) {
+        geom = new T.CapsuleGeometry(v[0], 2 * v[1], 6, 18);
+        geom.rotateX(Math.PI / 2);
+      } else if (s.t === 4) {
+        geom = new T.SphereGeometry(1, 24, 16);
+        geom.scale(...v);
+      } else if (s.t === 5) {
+        geom = new T.CylinderGeometry(v[0], v[0], 2 * v[1], 40);
+        geom.rotateX(Math.PI / 2);
+      } else if (s.t === 6) geom = new T.BoxGeometry(2 * v[0], 2 * v[1], 2 * v[2]);
+      else if (s.t === 7) {
+        geom = this.surfaceMeshes.get(s.mesh);
+        if (!geom) {
+          const src = DB.meshes[s.mesh];
+          geom = new T.BufferGeometry();
+          geom.setAttribute("position", new T.BufferAttribute(typed(src.p, Float32Array), 3));
+          geom.setIndex(new T.BufferAttribute(typed(src.f, Uint32Array), 1));
+          if (src.uv) geom.setAttribute("uv", new T.BufferAttribute(typed(src.uv, Float32Array), 2));
+          geom.computeVertexNormals();
+          this.surfaceMeshes.set(s.mesh, geom);
+        }
+      } else continue;
+      const matKey = s.c.join(",") + "|" + (s.tex || "");
+      if (!this.colors[matKey]) {
+        const color = (s.c[0] << 16) + (s.c[1] << 8) + s.c[2];
+        const mat = new T.MeshStandardMaterial({
+          color,
+          roughness: 0.77,
+          side: T.DoubleSide,
+          transparent: s.c[3] < 255,
+          opacity: s.c[3] / 255,
+        });
+        if (s.tex) {
+          let tex = this.surfaceMaps.get(s.tex);
+          if (!tex) {
+            tex = new T.TextureLoader().load(DB.textures[s.tex], () => {
+              if (!this.closed) this.draw();
+            });
+            tex.colorSpace = T.SRGBColorSpace;
+            tex.flipY = false;
+            this.surfaceMaps.set(s.tex, tex);
+          }
+          mat.map = tex;
+        }
+        this.colors[matKey] = mat;
+      }
+      let parent = this.bodyNodes.get(s.b);
+      if (!parent) {
+        parent = new T.Group();
+        parent.matrixAutoUpdate = false;
+        this.surfaces.add(parent);
+        this.bodyNodes.set(s.b, parent);
+      }
+      const mesh = new T.Mesh(geom, this.colors[matKey]);
+      mesh.position.fromArray(s.p);
+      mesh.quaternion.set(s.q[1], s.q[2], s.q[3], s.q[0]);
+      mesh.castShadow = s.b > 0;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      if (s.t !== 7) this.alloc.push(geom);
+    }
+  }
+  collisionMode(enabled) {
+    this.collisions.visible = enabled;
+    this.surfaces.visible = !enabled;
+    this.draw();
+  }
+  material(color) {
+    return (this.colors[color] ??= new this.T.MeshStandardMaterial({
+      color,
+      roughness: 0.72,
+      side: this.T.DoubleSide,
+    }));
+  }
+  reset() {
+    this.pending?.abort();
+    this.pending = null;
+    const timeline = document.getElementById("trial-time");
+    if (timeline) timeline.hidden = true;
+    this.agent?.close();
+    this.agent = null;
+    const { M, m, d, spec } = this;
+    this.pause();
+    M.mj_resetData(m, d);
+    if (spec.cap) m.dof_frictionloss[spec.cap.dof] = 0.1;
+    for (const [k, v] of Object.entries(spec.state)) d[k].set(v);
+    M.mj_forward(m, d);
+    this.wristHome = Array.from(d.xpos.slice(3 * spec.wrist, 3 * spec.wrist + 3));
+    d.mocap_pos.set(this.wristHome, 3 * spec.mocap);
+    this.wristQuat = Array.from(d.xquat.slice(4 * spec.wrist, 4 * spec.wrist + 4));
+    d.mocap_quat.set(this.wristQuat, 4 * spec.mocap);
+    d.eq_active[spec.weld] = 1;
+    M.mj_forward(m, d);
+    if (this.center) this.draw();
+  }
+  orbit(az, el) {
+    this.angles.az += az;
+    this.angles.el = Math.max(0.07, Math.min(1.49, this.angles.el + el));
+    this.updateCamera();
+    this.draw();
+  }
+  zoom(f) {
+    this.angles.dist = Math.max(0.09, Math.min(3.0, this.angles.dist * f));
+    this.updateCamera();
+    this.draw();
+  }
+  updateCamera() {
+    const { az, el, dist } = this.angles;
+    this.camera.position
+      .set(Math.cos(az) * Math.cos(el) * dist, Math.sin(az) * Math.cos(el) * dist, Math.sin(el) * dist)
+      .add(this.center);
+    this.camera.lookAt(this.center);
+  }
+  manual() {
+    if (this.pending || this.agent instanceof NativeTrialView) {
+      document.getElementById("reset").click();
+      return;
+    }
+    if (!this.agent) return;
+    this.pause();
+    this.agent.close();
+    this.agent = null;
+    const { d, m, M, spec } = this;
+    d.xfrc_applied.fill(0, 6 * spec.wrist, 6 * spec.wrist + 6);
+    this.wristHome = Array.from(d.xpos.slice(3 * spec.wrist, 3 * spec.wrist + 3));
+    this.wristQuat = Array.from(d.xquat.slice(4 * spec.wrist, 4 * spec.wrist + 4));
+    d.mocap_pos.set(this.wristHome, 3 * spec.mocap);
+    d.mocap_quat.set(this.wristQuat, 4 * spec.mocap);
+    d.eq_active[spec.weld] = 1;
+    M.mj_forward(m, d);
+    document.getElementById("play").textContent = "Play";
+    this.draw();
+  }
+  grip(value) {
+    const { d, spec } = this;
+    manualTargets(this.task.id, spec, value).forEach((target, i) => {
+      const [lo, hi] = this.m.actuator_ctrlrange.slice(2 * i, 2 * i + 2);
+      d.ctrl[i] = Math.max(lo, Math.min(hi, target));
+    });
+  }
+  wrist(axis, value) {
+    if (!this.spec.fixed) this.d.mocap_pos[3 * this.spec.mocap + axis] = this.wristHome[axis] + value;
+  }
+  yaw(angle) {
+    if (this.spec.fixed) return;
+    const [w, x, y, z] = this.wristQuat,
+      c = Math.cos(angle / 2),
+      s = Math.sin(angle / 2);
+    this.d.mocap_quat.set([c * w - s * z, c * x - s * y, c * y + s * x, c * z + s * w], 4 * this.spec.mocap);
+  }
+  async startAgent() {
+    this.reset();
+    if (this.spec.agent.native) {
+      const request = new AbortController();
+      this.pending = request;
+      let run = this.spec.agent.trial, source = "Recorded";
+      const hosted = await runnerReady;
+      if (request.signal.aborted) return;
+      if (hosted) {
+        document.getElementById("sim-status").textContent = "Running MuJoCo · seed " + this.nextSeed;
+        try {
+          const response = await fetch("trial", {method: "POST", signal: request.signal,
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({task: this.task.id, hand: run.hand, seed: this.nextSeed})});
+          if (!response.ok) throw Error("Trial server returned " + response.status);
+          run = await response.json();
+          this.nextSeed++;
+          source = "Fresh trial";
+        } catch (error) {
+          if (request.signal.aborted) return;
+          source = "Runner unavailable · recorded";
+        }
+      }
+      if (request.signal.aborted) return;
+      this.pending = null;
+      this.agent = new NativeTrialView(this, run, source);
+      this.focusTrial(run);
+      // Frame the measured fingertip path once, allowing the visitor to orbit freely during playback.
+      const bounds = new this.T.Box3().expandByPoint(this.center);
+      for (let i = 0; i <= 8; i++) {
+        this.agent.seek(Math.round((run.steps - 1) * i / 8));
+        for (const id of this.spec.tips) {
+          const p = new this.T.Vector3().fromArray(this.d.geom_xpos, 3 * id);
+          if (p.distanceTo(this.center) < 0.90) bounds.expandByPoint(p);
+        }
+      }
+      this.agent.rewind();
+      bounds.getCenter(this.center);
+      const span = bounds.getSize(new this.T.Vector3());
+      this.angles.dist = Math.max(this.angles.dist, span.length() * 1.62 + 0.09);
+      this.updateCamera();
+      const timeline = document.getElementById("trial-time");
+      if (timeline) {
+        timeline.hidden = false;
+        document.getElementById("trial-seek").max = run.steps;
+      }
+    } else {
+      this.agent = this.spec.agent.task === "chopstick_lift" ? new ChopstickPolicy(this) : new DrawerPolicy(this);
+    }
+    this.draw();
+    this.play();
+  }
+  step() {
+    if (this.agent) {
+      this.agent.step();
+      if (this.agent.result) {
+        this.pause();
+        const play = document.getElementById("play");
+        if (play) play.textContent = "Replay";
+      }
+      this.draw();
+      return;
+    }
+    const { M, m, d, spec } = this;
+    const n = this.substeps;
+    for (let i = 0; i < n; i++) {
+      M.mj_step(m, d);
+      if (
+        spec.cap &&
+        d.eq_active[spec.cap.locks[0]] &&
+        d.qpos[spec.cap.turn] >= 2 * Math.PI &&
+        d.qpos[spec.cap.lift] >= 0.0037
+      ) {
+        for (const lock of spec.cap.locks) d.eq_active[lock] = 0;
+        m.dof_frictionloss[spec.cap.dof] = 0;
+      }
+    }
+    M.mj_forward(m, d);
+    this.draw();
+  }
+  draw() {
+    if (!this.renderer || !this.center || this.closed) return;
+    const { d } = this,
+      pos = d.geom_xpos,
+      rot = d.geom_xmat;
+    for (const [mesh, i] of this.meshes) {
+      const j = 9 * i,
+        k = 3 * i;
+      mesh.matrix.set(
+        rot[j],
+        rot[j + 1],
+        rot[j + 2],
+        pos[k],
+        rot[j + 3],
+        rot[j + 4],
+        rot[j + 5],
+        pos[k + 1],
+        rot[j + 6],
+        rot[j + 7],
+        rot[j + 8],
+        pos[k + 2],
+        0,
+        0,
+        0,
+        1,
+      );
+      mesh.matrixWorldNeedsUpdate = true;
+    }
+    for (const [i, node] of this.bodyNodes) {
+      const j = 9 * i,
+        k = 3 * i,
+        r = d.xmat,
+        p = d.xpos;
+      node.matrix.set(
+        r[j],
+        r[j + 1],
+        r[j + 2],
+        p[k],
+        r[j + 3],
+        r[j + 4],
+        r[j + 5],
+        p[k + 1],
+        r[j + 6],
+        r[j + 7],
+        r[j + 8],
+        p[k + 2],
+        0,
+        0,
+        0,
+        1,
+      );
+      node.matrixWorldNeedsUpdate = true;
+    }
+    if (this.flex) {
+      const g = this.flex.geometry;
+      g.attributes.position.array.set(d.flexvert_xpos);
+      g.attributes.position.needsUpdate = true;
+      g.computeVertexNormals();
+    }
+    this.renderer.render(this.scene, this.camera);
+    if (this.agent instanceof NativeTrialView) {
+      const seek = document.getElementById("trial-seek");
+      if (seek) {
+        seek.value = this.agent.frame;
+        document.getElementById("trial-elapsed").textContent =
+          (this.agent.frame * this.agent.run.dt).toFixed(2) + " / " +
+          (this.agent.run.steps * this.agent.run.dt).toFixed(2) + " s";
+      }
+    }
+    document.getElementById("sim-status").textContent = this.agent
+      ? this.agent.status()
+      : d.time.toFixed(2) + " s  ·  " + d.ncon + " contacts";
+  }
+  play() {
+    if (this.playing) return;
+    this.playing = true;
+    let clock = performance.now(),
+      budget = 0;
+    const frame = (now) => {
+      if (!this.playing) return;
+      budget += Math.min(now - clock, 80);
+      clock = now;
+      while (budget >= 20 && this.playing) {
+        this.step();
+        budget -= 20;
+      }
+      this.lastFrame = requestAnimationFrame(frame);
+    };
+    this.lastFrame = requestAnimationFrame(frame);
+  }
+  pause() {
+    this.playing = false;
+    cancelAnimationFrame(this.lastFrame);
+  }
+  close() {
+    this.pending?.abort();
+    this.agent?.close();
+    this.agent = null;
+    this.closed = true;
+    this.pause();
+    this.owner.abort();
+    this.resize?.disconnect();
+    this.surfaceMaps?.forEach((t) => t.dispose());
+    this.surfaceMeshes?.forEach((g) => g.dispose());
+    this.alloc?.forEach((g) => g.dispose());
+    Object.values(this.colors || {}).forEach((m) => m.dispose());
+    if (this.renderer) {
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+    }
+    this.d?.delete();
+    this.m?.delete();
+  }
+}
+
+      "use strict";
+const DB = JSON.parse(document.getElementById("catalogue").textContent);
+const $ = (id) => document.getElementById(id);
+const SCENES = {
+  storage: "Storage cabinet",
+  assembly: "Assembly bench",
+  desk: "Office desk",
+  hand_lab: "Hand function lab",
+  workbench: "Maintenance bench",
+  kitchen: "Kitchen counter",
+  laundry: "Laundry station",
+};
+const FAMILIES = {
+  sequence: "Multi-stage manipulation",
+  placement: "Pick and place",
+  pickup: "Precision & grasping",
+  in_hand: "In-hand manipulation",
+  edge_pickup: "Edge-assisted pickup",
+  table_pivot: "Table-supported pivot",
+  mechanism: "Mechanism operation",
+  regrasp: "Contact switching",
+  deformable: "Deformable manipulation",
+};
+const HANDS = { 2: "odd_hand_2f", 3: "odd_hand_3f", 4: "odd_hand_4f_thumb" };
+const DIGITS = { 2: "Thumb + index", 3: "Thumb + index + middle", 4: "Thumb + index + middle + ring" };
+const escapeHTML = (v) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+const E = escapeHTML;
+const state = { id: "marker_into_case", page: "explorer", mode: "scene", liveHand: 4 };
+let active = null,
+  version = 0;
+const find = (id) => DB.tasks.find((t) => t.id === id);
+function stop() {
+  version++;
+  active?.close();
+  active = null;
+}
+function filtersOff() {
+  for (const id of ["search", "reference", "scene", "family"]) $(id).value = "";
+}
+function matching() {
+  const q = $("search").value.trim().toLowerCase(),
+    ref = $("reference").value;
+  return DB.tasks.filter(
+    (t) =>
+      (!ref || ref === String(t.column || "extra")) &&
+      (!$("scene").value || t.scene === $("scene").value) &&
+      (!$("family").value || t.family === $("family").value) &&
+      (!q ||
+        [t.id, t.title, t.object, t.asset, t.skill, t.shape, t.setup, SCENES[t.scene], FAMILIES[t.family]]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)),
+  );
+}
+function hash() {
+  const p = new URLSearchParams({ page: state.page, task: state.id });
+  if (state.mode === "live") p.set("view", "live");
+  for (const k of ["search", "reference", "scene", "family"]) if ($(k).value) p.set(k, $(k).value);
+  return "#" + p;
+}
+function persist(push = false) {
+  const h = hash();
+  if (location.hash !== h) history[push ? "pushState" : "replaceState"](null, "", h);
+}
+function restore() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  filtersOff();
+  for (const k of ["search", "reference", "scene", "family"]) if (p.has(k)) $(k).value = p.get(k);
+  state.page = ["explorer", "matrix", "protocol"].includes(p.get("page")) ? p.get("page") : "explorer";
+  state.id = find(p.get("task"))?.id || "marker_into_case";
+  state.mode = p.get("view") === "live" ? "live" : "scene";
+  const digits = Number(p.get("hand"));
+  state.liveHand = [2, 3, 4].includes(digits) ? digits : find(state.id).hand;
+  document.documentElement.classList.toggle("autoagent", p.get("agent") === "1");
+  document.documentElement.classList.toggle("embedded", p.get("embed") === "1");
+  display();
+}
+function go(page) {
+  if (state.page !== page) {
+    state.page = page;
+    display();
+    persist(true);
+    window.scrollTo(0, 0);
+  }
+}
+function choose(id, fromMatrix = false) {
+  if (fromMatrix) {
+    filtersOff();
+    state.page = "explorer";
+  }
+  state.id = id;
+  state.mode = "scene";
+  state.liveHand = find(id).hand;
+  toggleList(false);
+  display();
+  persist(true);
+}
+function toggleList(on) {
+  $("index").classList.toggle("expanded", on);
+  const b = document.querySelector(".mobile-list");
+  b.textContent = on ? "Hide list" : "Show list";
+  b.setAttribute("aria-expanded", on);
+}
+function display() {
+  stop();
+  for (const id of ["explorer", "matrix", "protocol"]) $(id).hidden = id !== state.page;
+  document.querySelectorAll("nav button").forEach((b) => {
+    if (b.dataset.page === state.page) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  const headings = {
+    explorer: [
+      "Dexterity task explorer",
+      "Explore contact requirements, object geometry and scoring across three thumb-equipped hands.",
+    ],
+    matrix: ["Capability matrix", "Select any task to inspect its object, contact rules and live physics."],
+    protocol: [
+      "Evaluation protocol",
+      "Hand configurations, episode conditions and interpretation of results.",
+    ],
+  };
+  [$("heading").textContent, $("subtitle").textContent] = headings[state.page];
+  if (state.page !== "explorer") return;
+  const rows = matching();
+  $("count").textContent = "Tasks (" + rows.length + ")";
+  if (rows.length && !rows.some((t) => t.id === state.id)) {
+    state.id = rows[0].id;
+    state.mode = "scene";
+    state.liveHand = rows[0].hand;
+  }
+  $("list").innerHTML = rows
+    .map(
+      (t) =>
+        '<button class="pick" data-task="' +
+        t.id +
+        '" aria-pressed="' +
+        (t.id === state.id) +
+        '"><strong>' +
+        E(t.title) +
+        "</strong><code>" +
+        t.id +
+        "</code></button>",
+    )
+    .join("");
+  if (!rows.length) {
+    $("detail").innerHTML =
+      '<div class="empty"><h2>No matching tasks</h2><p>Try a different search or clear the current filters.</p><button id="clear" class="tool">Clear filters</button></div>';
+    $("clear").onclick = () => {
+      filtersOff();
+      display();
+      persist();
+    };
+    return;
+  }
+  inspector(find(state.id));
+}
+function inspector(t) {
+  const cmd =
+    ".venv/bin/python -m handbench.dexterity smoke --task " +
+    t.id +
+    " --hand " +
+    HANDS[state.liveHand] +
+    " --episodes 3";
+  const row = (label, txt) => "<div><dt>" + label + "</dt><dd>" + E(txt) + "</dd></div>";
+  const good = t.resets.every((n) => n != null);
+  $("detail").innerHTML =
+    '<p class="crumb">' +
+    E(SCENES[t.scene]) +
+    " &nbsp;/&nbsp; " +
+    E(FAMILIES[t.family]) +
+    '</p><div class="titlebar"><h2>' +
+    E(t.title) +
+    "</h2><code>" +
+    t.id +
+    "</code></div>" +
+    '<div class="mediatabs" aria-label="Task views">' +
+    [
+      ["scene", "Scene"],
+      ["object", "Object"],
+      ["live", "Live physics"],
+    ]
+      .map(
+        ([id, l]) =>
+          '<button data-mode="' + id + '" aria-pressed="' + (id === state.mode) + '">' + l + "</button>",
+      )
+      .join("") +
+    '</div><div id="media"></div>' +
+    '<dl class="rubric">' +
+    row("Success criteria", t.success) +
+    row("Contact rules", t.contacts) +
+    row("Object geometry", t.object) +
+    row("Scene setup", t.setup) +
+    row(
+      "Reference column",
+      t.column ? t.column + " digits · " + DIGITS[t.column] : "Extended suite · Open comparison",
+    ) +
+    row("Asset", t.asset === "procedural" ? "Procedural MuJoCo model" : t.asset) +
+    "</dl>" +
+    "<details><summary>Run and verification</summary><p>" +
+    E(
+      good
+        ? t.resets.join(" / ") + " successful resets for the 2-, 3- and 4-digit hands (development seeds)."
+        : "Reset counts are unavailable for this task.",
+    ) +
+    '</p><code class="cmd" id="command">' +
+    E(cmd) +
+    '</code><button class="linkbtn" id="copy">Copy command</button></details>';
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("command").textContent);
+      $("copy").textContent = "Copied";
+    } catch {
+      const sel = getSelection();
+      sel.selectAllChildren($("command"));
+      $("copy").textContent = "Command selected";
+    }
+  };
+  $("detail")
+    .querySelectorAll("[data-mode]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          if (state.mode !== b.dataset.mode) {
+            stop();
+            state.mode = b.dataset.mode;
+            inspector(t);
+            persist();
+            $("detail")
+              .querySelector('[data-mode="' + state.mode + '"]')
+              .focus({ preventScroll: true });
+          }
+        }),
+    );
+  if (state.mode === "live") {
+    livePanel(t);
+    return;
+  }
+  const scene = state.mode === "scene";
+  $("media").innerHTML =
+    '<img class="photo" alt="' +
+    E(t.title + (scene ? " simulation scene" : " target detail")) +
+    '"><div class="caption"><span>' +
+    (scene ? "Scene at reset" : "Target close-up") +
+    " · seed 1000</span><span>" +
+    t.hand +
+    " digits · " +
+    DIGITS[t.hand] +
+    "</span></div>";
+  const photo = $("media").querySelector("img");
+  photo.classList.toggle("wide", scene);
+  photo.src = scene ? t.wide : t.close;
+}
+function livePanel(t) {
+  const h = state.liveHand,
+    spec = t.models[h];
+  const slider = (id, name, min, max, step, value) =>
+    "<label>" +
+    name +
+    ' <input id="' +
+    id +
+    '" aria-label="' +
+    name +
+    '" type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '" value="' +
+    value +
+    '"></label>';
+  $("media").innerHTML =
+    '<div class="viewport" id="view"><div class="loading">Loading embedded MuJoCo…</div></div><div class="caption"><span>MuJoCo ' +
+    DB.version +
+    ' · furnished workspace</span><span id="sim-status" aria-label="Simulation time and contacts">Loading</span></div>' +
+    '<div class="tools"><label>Hand <select id="livehand" aria-label="Simulated hand">' +
+    [2, 3, 4]
+      .map(
+        (n) =>
+          '<option value="' +
+          n +
+          '" ' +
+          (n === h ? "selected" : "") +
+          ">" +
+          n +
+          " digits · Thumb + " +
+          (n - 1) +
+          "</option>",
+      )
+      .join("") +
+    '</select></label><button disabled class="tool primary" id="play">Play</button><button disabled class="tool" id="step">Step 20 ms</button><button disabled class="tool" id="reset">Reset</button>' +
+    (spec.agent
+      ? '<button id="run-agent" class="tool primary" disabled>Run agent</button>'
+      : "") +
+    (spec.agent?.native ? '<div id="trial-time" hidden><label for="trial-seek">Trial time</label><input type="range" id="trial-seek" min="0" step="1" value="0"><output id="trial-elapsed"></output></div>' : "") +
+    '<div class="control-sliders" id="sliders">' +
+    slider("grip", actionByTask.get(t.id).label, actionByTask.get(t.id).delta ? -1 : 0, 1, 0.01, 0) +
+    (spec.fixed
+      ? ""
+      : slider("reach", "Reach Y", -0.22, 0.22, 0.002, 0) +
+        slider("side", "Shift X", -0.22, 0.22, 0.002, 0) +
+        slider("lift", "Height", -0.35, 0.15, 0.002, 0) +
+        slider("yaw", "Wrist yaw", -3.14, 3.14, 0.02, 0)) +
+    "</div></div>" +
+    '<details id="joint-drawer"><summary>Individual finger joints</summary><div id="joint-controls"></div></details><label class="notice"><input type="checkbox" id="collision-mode"> Inspect collision surfaces</label><p class="notice">Drag to orbit and scroll to zoom. Change a control, then play or step. ' +
+    (spec.fixed ? "The wrist is fixed." : "Wrist controls move the manual target.") +
+    " Manual controls are unscored.</p>";
+  $("livehand").onchange = (e) => {
+    stop();
+    state.liveHand = Number(e.target.value);
+    inspector(t);
+  };
+  const token = ++version;
+  let viewer;
+  (async () => {
+    try {
+      if (DB.packs) await Promise.all(DB.packs[t.id].map(loadPack));
+      if (token !== version) return;
+      const { M, T } = await runtime();
+      if (token !== version) return;
+      viewer = new PhysicsView(M, T, spec, t, $("view"));
+      active = viewer;
+      await viewer.init();
+      if (token !== version) return;
+      $("collision-mode").onchange = (e) => viewer.collisionMode(e.target.checked);
+      const digits = {
+        2: ["Index", "Thumb"],
+        3: ["Index", "Middle", "Thumb"],
+        4: ["Index", "Middle", "Ring", "Thumb"],
+      }[h];
+      const joints = $("joint-controls"),
+        limits = viewer.m.actuator_ctrlrange;
+      joints.innerHTML = digits
+        .map(
+          (digit, index) =>
+            "<fieldset><legend>" +
+            digit +
+            "</legend>" +
+            [0, 1, 2, 3]
+              .map((j) => {
+                const i = index * 4 + j;
+                return (
+                  "<label>J" +
+                  (j + 1) +
+                  ' <input type="range" aria-label="' +
+                  digit +
+                  " joint " +
+                  (j + 1) +
+                  '" data-act="' +
+                  i +
+                  '" min="' +
+                  limits[i * 2] +
+                  '" max="' +
+                  limits[i * 2 + 1] +
+                  '" step=".005"></label>'
+                );
+              })
+              .join("") +
+            "</fieldset>",
+        )
+        .join("");
+      for (const id of ["sliders", "joint-controls"]) $(id).addEventListener("input", e => {
+        const value = e.target.value;
+        viewer.manual();
+        e.target.value = value;
+      }, true);
+      function syncJoints() {
+        joints.querySelectorAll("[data-act]").forEach((el) => (el.value = viewer.d.ctrl[+el.dataset.act]));
+      }
+      joints.oninput = (e) => {
+        if (e.target.dataset.act !== undefined) viewer.d.ctrl[+e.target.dataset.act] = +e.target.value;
+      };
+      syncJoints();
+      for (const name of ["play", "step", "reset"]) $(name).disabled = false;
+      if ($("run-agent")) {
+        const button = $("run-agent");
+        const hosted = spec.agent.native ? await runnerReady : false;
+        if (token !== version) return;
+        button.disabled = false;
+        button.textContent = spec.agent.native && !hosted ? "View trial" : "Run agent";
+        button.onclick = async () => {
+          button.disabled = true;
+          $("play").disabled = $("step").disabled = true;
+          try {
+            await viewer.startAgent();
+            if (token !== version) return;
+            $("play").textContent = viewer.playing ? "Pause" : "Play";
+            button.textContent = spec.agent.native ? (hosted ? "New trial" : "Recorded trial") : "Restart agent";
+            if (spec.agent.native && !hosted && viewer.agent) button.hidden = true;
+          } catch (err) {
+            if (token === version) $("sim-status").textContent = "Trial unavailable · " + err.message;
+          } finally {
+            if (token === version) button.disabled = $("play").disabled = $("step").disabled = false;
+          }
+        };
+        if (new URLSearchParams(location.hash.slice(1)).get("agent") === "1") button.click();
+      }
+      $("play").onclick = () => {
+        if (viewer.agent?.result && viewer.agent instanceof NativeTrialView) {
+          viewer.agent.rewind();
+          viewer.play();
+        } else if (viewer.agent?.result) $("run-agent").click();
+        else if (viewer.playing) viewer.pause();
+        else viewer.play();
+        $("play").textContent = viewer.playing ? "Pause" : "Play";
+      };
+      if ($("trial-seek")) $("trial-seek").oninput = e => {
+        if (!(viewer.agent instanceof NativeTrialView)) return;
+        viewer.pause();
+        viewer.agent.seek(Number(e.target.value));
+        $("play").textContent = viewer.agent.result ? "Replay" : "Play";
+        viewer.draw();
+      };
+      $("step").onclick = () => {
+        viewer.pause();
+        $("play").textContent = "Play";
+        viewer.step();
+      };
+      $("reset").onclick = () => {
+        viewer.reset();
+        if ($("run-agent")) $("run-agent").hidden = false;
+        $("play").textContent = "Play";
+        $("grip").value = 0;
+        syncJoints();
+        for (const k of ["side", "reach", "lift", "yaw"]) if ($(k)) $(k).value = 0;
+      };
+      $("grip").oninput = (e) => {
+        viewer.grip(+e.target.value);
+        syncJoints();
+      };
+      if ($("yaw")) $("yaw").oninput = (e) => viewer.yaw(+e.target.value);
+      for (const [i, k] of ["side", "reach", "lift"].entries())
+        if ($(k)) $(k).oninput = (e) => viewer.wrist(i, +e.target.value);
+    } catch (err) {
+      if (token !== version) return;
+      viewer?.close();
+      active = null;
+      $("view").innerHTML =
+        '<div class="loading">Live physics needs WebAssembly, WebGL 2 and a current browser. The scene and object views are still available.</div>';
+      $("sim-status").textContent = "Unavailable";
+      console.error(err);
+    }
+  })();
+}
+for (const [id, options] of [
+  ["scene", SCENES],
+  ["family", FAMILIES],
+])
+  for (const [key, label] of Object.entries(options)) $(id).add(new Option(label, key));
+for (const id of ["search", "reference", "scene", "family"])
+  $(id).addEventListener(id === "search" ? "input" : "change", () => {
+    display();
+    persist();
+  });
+$("list").onclick = (e) => {
+  const b = e.target.closest("[data-task]");
+  if (b) choose(b.dataset.task);
+};
+$("matrix").innerHTML = [2, 3, 4]
+  .map(
+    (n) =>
+      "<section><h2>" +
+      n +
+      ' digits</h2><p class="handnote">' +
+      DIGITS[n] +
+      "</p>" +
+      DB.columns[n]
+        .map(
+          (cell) =>
+            '<div class="cell">' +
+            cell
+              .map(
+                (k) =>
+                  '<button data-task="' + k + '">' + E(find(k).title) + "<code>" + k + "</code></button>",
+              )
+              .join("") +
+            "</div>",
+        )
+        .join("") +
+      "</section>",
+  )
+  .join("");
+$("matrix").onclick = (e) => {
+  const b = e.target.closest("[data-task]");
+  if (b) choose(b.dataset.task, true);
+};
+$("hardware").innerHTML =
+  '<dl class="rubric">' +
+  [2, 3, 4]
+    .map(
+      (n) =>
+        "<div><dt>" +
+        n +
+        " digits</dt><dd>" +
+        DIGITS[n] +
+        " · " +
+        n * 4 +
+        " actuators<br><code>" +
+        HANDS[n] +
+        "</code></dd></div>",
+    )
+    .join("") +
+  "</dl>";
+const total = DB.tasks
+  .flatMap((t) => t.resets)
+  .filter(Number.isFinite)
+  .reduce((a, b) => a + b, 0);
+$("verification").textContent =
+  total +
+  " recorded development resets across " +
+  DB.tasks.length +
+  " tasks and three hand models. Each smoke trial checks five zero-action steps after reset." +
+  (DB.zero.trials
+    ? " In " +
+      DB.zero.trials +
+      " full-length matrix trials, the zero-action control triggered " +
+      DB.zero.successes +
+      " successes."
+    : "");
+$("licenses").textContent = DB.notices;
+document.querySelector("nav").onclick = (e) => {
+  if (e.target.dataset.page) go(e.target.dataset.page);
+};
+
+document.querySelector(".mobile-list").onclick = () => toggleList(!$("index").classList.contains("expanded"));
+window.addEventListener("popstate", restore);
+window.addEventListener("pagehide", () => {
+  active?.pause();
+  if ($("play")) $("play").textContent = "Play";
+});
+restore();
+
+    </script>
+  </body>
+</html>

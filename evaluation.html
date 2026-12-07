@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fcfbf8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23862039' d='M3 21V9h3v12zm5 0V5h3v16zm5 0V2h3v19zm5-2V7h3v8z'/%3E%3C/svg%3E"
+    />
+    <title>HandBench — Recorded evaluations</title>
+    <style>
+      :root {
+  color-scheme: light;
+  --ink: #241f20;
+  --muted: #635e5b;
+  --paper: #fcfbf8;
+  --line: #d4ceca;
+  --red: #862039;
+  --serif: "STIX Two Text", "Baskerville", "Georgia", "Liberation Serif", serif;
+  --sans: "Inter", "Arial", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 18px/1.45 var(--serif);
+}
+.page {
+  width: min(1280px, 92%);
+  margin: auto;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+a {
+  color: var(--red);
+  text-underline-offset: 0.2em;
+}
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.mast {
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+}
+.brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.brand svg {
+  width: 21px;
+  height: 21px;
+  fill: var(--red);
+}
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font: 600 13px var(--sans);
+}
+nav a {
+  text-decoration: none;
+  color: var(--ink);
+}
+nav a:hover,
+nav [aria-current] {
+  color: var(--red);
+}
+.title {
+  padding: 24px 0 21px;
+}
+.title h1 {
+  font: 700 clamp(37px, 5vw, 72px) / 1.03 var(--serif);
+  letter-spacing: -0.055em;
+}
+.title p {
+  color: var(--muted);
+  font-size: 18px;
+  margin-top: 5px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr 1.35fr auto;
+  gap: 15px;
+  align-items: end;
+  background: #f5f2ec;
+  border-top: 1px solid #9a9189;
+  border-bottom: 1px solid #9a9189;
+  padding: 13px 15px;
+}
+.filters label,
+.choose > span,
+.filters legend {
+  display: block;
+  font: 600 12px/1.5 var(--sans);
+  color: var(--muted);
+}
+.filters select,
+.choose summary {
+  display: block;
+  width: 100%;
+  font: 14px/20px var(--sans);
+  color: var(--ink);
+  padding: 7px 9px;
+  border: 1px solid #b8afa6;
+  border-radius: 2px;
+  background: #fffefa;
+  margin-top: 2px;
+}
+.filters label,
+.choose {
+  min-width: 0;
+}
+.choose {
+  position: relative;
+}
+.choose summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+}
+.choose summary::-webkit-details-marker {
+  display: none;
+}
+.choose summary:after {
+  content: "⌄";
+  font: 16px/1 var(--sans);
+}
+#choose-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  right: 0;
+  min-width: min(340px, 88vw);
+  width: 100%;
+  border: 1px solid #a59b91;
+  background: var(--paper);
+  box-shadow: 0 8px 24px #241f2022;
+  padding: 7px;
+}
+.menu input {
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--line);
+  font: 14px var(--sans);
+}
+#matches {
+  overflow: auto;
+  max-height: 275px;
+}
+#matches button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 9px 7px;
+  display: block;
+  width: 100%;
+  font: 14px var(--sans);
+}
+#matches button:hover,
+#matches button[aria-pressed="true"] {
+  background: #f2e8e7;
+  color: var(--red);
+}
+#matches p {
+  font: 14px var(--sans);
+  padding: 8px;
+}
+#hand {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+}
+#hand legend {
+  padding: 0;
+  margin-bottom: 2px;
+}
+#hand button,
+#modes button {
+  padding: 7px 10px;
+  border: 1px solid #b8afa6;
+  background: #fffefa;
+  font: 600 13px/20px var(--sans);
+}
+#hand button + button,
+#modes button + button {
+  margin-left: -1px;
+}
+#hand [aria-pressed="true"],
+#modes [aria-pressed="true"] {
+  color: white;
+  background: var(--red);
+  border-color: var(--red);
+  z-index: 1;
+}
+.figure-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 14px;
+  margin: 23px 0 12px;
+}
+#station {
+  font: 600 12px var(--sans);
+  color: var(--red);
+  margin-bottom: 6px;
+}
+.figure-head h2,
+.story {
+  font-size: clamp(30px, 3.05vw, 45px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+#modes {
+  display: flex;
+  flex: none;
+}
+.plate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.65fr) minmax(220px, 1fr);
+  gap: 24px;
+}
+.stage {
+  background: #e8e5e0;
+  position: relative;
+}
+.stage > img,
+.stage > .showcase {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.8;
+  max-height: 500px;
+  object-fit: contain;
+}
+.stage > .showcase {
+  background: #292622;
+}
+.stage iframe {
+  width: 100%;
+  height: 500px;
+  display: block;
+  border: 0;
+  background: var(--paper);
+}
+.notes {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  align-self: start;
+}
+.notes h3,
+.notes summary {
+  font: 650 13px/1.4 var(--sans);
+  color: var(--red);
+}
+.notes p {
+  font-size: 17px;
+  line-height: 1.43;
+  margin: 2px 0 15px;
+}
+.notes summary {
+  color: var(--muted);
+}
+.notes code {
+  display: block;
+  font: 11px var(--mono);
+  overflow-wrap: anywhere;
+}
+.notes a,
+.lower > a {
+  font: 600 13px var(--sans);
+  display: inline-block;
+  margin-top: 8px;
+}
+.caption {
+  font: 12px/1.5 var(--sans);
+  color: var(--muted);
+  margin: 6px 0;
+}
+.travel,
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  font: 600 13px var(--sans);
+  background: #f6f2ed;
+}
+.travel input,
+.transport input {
+  accent-color: var(--red);
+  flex: 1;
+  min-width: 80px;
+}
+.travel output,
+.transport output {
+  min-width: 65px;
+  text-align: right;
+  font: 12px var(--mono);
+}
+footer {
+  margin: 22px 0 0;
+  padding: 14px 0 24px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+.lower {
+  margin: 28px 0;
+}
+.rule {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 5px 0 12px;
+}
+.rule h2 {
+  font-size: 45px;
+}
+.rule span {
+  font: 13px var(--sans);
+  color: var(--muted);
+}
+.story {
+  font-size: 30px;
+}
+.context {
+  max-width: 850px;
+  margin: 6px 0 15px;
+}
+.results {
+  overflow: auto;
+}
+.results table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font: 15px var(--sans);
+}
+.results th,
+.results td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.results th {
+  font-size: 12px;
+  color: var(--muted);
+}
+#pump-review {
+  margin: 18px 0;
+}
+#pump-review summary {
+  font: 600 14px var(--sans);
+  color: var(--red);
+}
+#pump-review .story {
+  margin-top: 19px;
+}
+#trials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.trial {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+}
+.trial h4 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 15px var(--sans);
+  padding: 8px 10px;
+}
+.trial h4 small {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.trial video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1.75;
+  background: #e7e3db;
+}
+.metrics {
+  padding: 6px 9px;
+  font: 12px var(--sans);
+}
+.plot {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+.trial progress {
+  display: block;
+  width: calc(100% - 18px);
+  height: 6px;
+  accent-color: var(--red);
+  margin: 0 9px 9px;
+}
+.transport {
+  margin-top: 10px;
+}
+.transport button {
+  border: 1px solid var(--line);
+  background: #fffdf9;
+  padding: 7px 9px;
+  font: 600 12px var(--sans);
+}
+.transport button:first-child {
+  background: var(--red);
+  color: white;
+}
+@media (max-width: 950px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+  }
+  .plate-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(175px, 1fr);
+    gap: 14px;
+  }
+  .notes {
+    padding-left: 14px;
+  }
+}
+@media (max-width: 650px) {
+  body {
+    font-size: 16px;
+  }
+  .mast {
+    padding: 9px 0;
+  }
+  .mast nav {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 15px;
+  }
+  .title {
+    padding: 16px 0;
+  }
+  .title p {
+    font-size: 15px;
+  }
+  .filters {
+    padding: 8px;
+    gap: 5px 8px;
+  }
+  .filters select,
+  .choose summary {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .filters label,
+  .choose > span,
+  .filters legend {
+    font-size: 11px;
+  }
+  #hand button,
+  #modes button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .menu {
+    right: auto;
+    left: 0;
+  }
+  .figure-head {
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 15px 0 7px;
+  }
+  .figure-head h2 {
+    font-size: 29px;
+  }
+  .plate-layout {
+    display: block;
+  }
+  .stage iframe {
+    height: 425px;
+  }
+  .notes {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 8px 0 0;
+    margin-top: 8px;
+  }
+  .notes p {
+    font-size: 15px;
+    margin: 1px 0 9px;
+  }
+  .notes h3 {
+    font-size: 12px;
+  }
+  .caption {
+    font-size: 11px;
+  }
+  #trials {
+    gap: 5px;
+  }
+  .trial h4 {
+    padding: 5px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .trial h4 small,
+  .metrics,
+  .results table {
+    font-size: 10px;
+  }
+  .transport {
+    gap: 4px;
+  }
+  .transport button {
+    font-size: 10px;
+  }
+  .plot {
+    height: 42px;
+  }
+}
+
+.object-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(95px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0 7px;
+  scrollbar-width: thin;
+}
+.object-strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  text-align: left;
+  font: 600 12px/1.3 var(--sans);
+}
+.object-strip img {
+  width: 100%;
+  height: clamp(40px, 4.8vw, 66px);
+  object-fit: cover;
+  background: #e6e2d7;
+}
+.object-strip span {
+  padding: 5px 1px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.object-strip button[aria-pressed="true"],
+.object-strip button:hover {
+  border-bottom-color: var(--red);
+  color: var(--red);
+}
+#related-task {
+  color: var(--red);
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  padding: 0;
+  margin-bottom: 12px;
+  font: 600 13px var(--sans);
+}
+@media (max-width: 700px) {
+  .object-strip {
+    grid-auto-columns: 82px;
+    gap: 8px;
+  }
+  .object-strip img {
+    height: 43px;
+  }
+}
+
+.object-zoom {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  border: 1px solid #c9c2ba;
+  background: var(--paper);
+  padding: 5px 9px;
+  color: var(--ink);
+  font: 600 12px var(--sans);
+}
+
+.object-strip small {
+  color: var(--muted);
+  font: 400 11px/1.2 var(--sans);
+  margin-top: 2px;
+}
+
+.movie-zoom { top: 10px; bottom: auto; }
+.stage > [hidden] { display: none; }
+.measured a { color: var(--red); font: 600 13px/1.4 var(--sans); }
+.score-filter { font: 600 13px var(--sans); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 8px; }
+.score-filter input { padding: 6px 10px; border: 1px solid var(--line); font: inherit; }
+#atlas-results th { text-align: left; font-weight: 500; }
+#atlas-results td { font-variant-numeric: tabular-nums; }
+#atlas-results td a { display: inline-block; padding: 2px 4px; }
+
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="mast">
+        <a class="brand" href="index.html">HandBench</a>
+        <nav>
+          <a href="index.html">Tasks</a><a class="full" href="lab.html#page=matrix">Hand matrix</a
+          ><a aria-current="page" href="evaluation.html">Evaluation</a>
+        </nav>
+      </header>
+      <main>
+        <section id="evaluation" class="lower">
+          <div class="rule">
+            <h2>Evaluation</h2>
+            <span>Recorded MuJoCo trials</span>
+          </div>
+          <h3 class="story" id="all-trials">Success by task and hand</h3>
+          <p class="context">Each cell counts successes in 20 test runs. All three hands receive matching seeds for each task. Some fixtures reset to the same pose every time. Parentheses give the number of distinct starting states when fewer than 20 were observed. Select a score to open the agent. <a href="episodes/test-runs.json" download>Download per-seed results (JSON)</a></p>
+          <label class="score-filter">Find a task or workspace <input id="score-query" type="search" placeholder="e.g. handwheel" /></label>
+          <div class="results"><table><thead><tr><th>Task</th><th>Thumb + 1</th><th>Thumb + 2</th><th>Thumb + 3</th></tr></thead>
+            <tbody id="atlas-results"></tbody></table></div>
+          <p id="score-count" class="caption" aria-live="polite"></p>
+          <h3 class="story">Cabinet closures, measured at release</h3>
+          <p class="context">
+            Each drawer agent uses finger and wrist feedback to shape the hand, find contact, push and withdraw. All three use the
+            same cabinet, pass criterion and 20 held-out starting poses (seeds 21040–21059). Each pose varies
+            wrist position, wrist yaw and initial drawer travel. Select a row to replay its development trial.
+          </p>
+          <div class="results">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recorded task</th>
+                  <th>Hand</th>
+                  <th>Measured travel</th>
+                  <th>Episode time</th>
+                  <th>Final hold</th>
+                  <th>Test successes</th>
+                </tr>
+              </thead>
+              <tbody id="cabinet-results"></tbody>
+            </table>
+          </div>
+          <h3 class="story">Chopstick pickup from the table</h3>
+          <p class="context">Both loose shafts must stay under finger control. The cube must rise 30 mm between the two tips and remain clear of other supports for half a second. Peak lift and hold describe the linked recording. The test column uses the same 20 seeds for each hand.</p>
+          <div class="results">
+            <table><thead><tr><th>Recorded hand</th><th>Peak lift with both tips</th><th>Longest qualifying hold</th><th>Outcome</th><th>Test successes</th></tr></thead>
+              <tbody id="stick-results"></tbody></table>
+          </div>
+          <details id="pump-review">
+            <summary>Compare a full pump press with an early release</summary>
+            <h3 class="story">What separates a press from a successful hold?</h3>
+            <p class="context">
+              Two trials start from the same pose. The second releases early. Watch the pump head and compare
+              the continuous hold in each trial. The evaluator requires 25 consecutive qualifying samples at
+              50 Hz.
+            </p>
+            <div id="trials"></div>
+            <div class="transport">
+              <button id="play-trials">Replay together</button><label for="clock">Trial time</label
+              ><input id="clock" type="range" min="0" step="0.02" value="0" /><output
+                id="clock-value"
+              ></output
+              ><button id="first-contact">First contact</button><button id="near-miss">Before release</button
+              ><button id="final-state">Final state</button>
+            </div>
+            <p class="caption" id="trial-caption"></p>
+          </details>
+          <a class="full" href="lab.html#page=protocol">Evaluation protocol and asset sources →</a>
+        </section>
+      </main>
+    </div>
+    <script id="research" type="application/json">
+      {"atlas":{"drawer_push_shut":{"2":[17,20],"3":[20,20],"4":[20,20]},"chopstick_lift":{"2":[0,20],"3":[0,20],"4":[0,20]},"scissors_cycle":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"handwheel_angle":{"2":[20,20,20],"3":[20,20,20],"4":[12,20,20]},"handwheel_speed":{"2":[20,20,20],"3":[20,20,20],"4":[20,20,20]},"spinner_coast":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"marker_to_palm":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"rolling_pin_pass":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"ball_speed":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cabinet_swing_shut":{"2":[20,20,20],"3":[20,20,20],"4":[20,20,20]},"cabinet_open":{"2":[20,20,1],"3":[20,20,1],"4":[20,20,1]},"drawer_open":{"2":[20,20,1],"3":[20,20,1],"4":[20,20,1]},"cabinet_two_doors":{"2":[0,20,1],"3":[0,20,1],"4":[0,20,1]},"cabinet_open_close":{"2":[0,20,1],"3":[0,20,1],"4":[0,20,1]},"drawer_retrieve":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"tongs_lift_squeeze":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"sprayer_lift_trigger":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"pliers_lift_squeeze":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"can_on_shelf":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"banana_on_plate":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"marker_into_case":{"2":[0,20,20],"3":[0,20,20],"4":[1,20,20]},"spoon_on_board":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"driver_in_cradle":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"brick_in_parts_bin":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"ball_turn":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"bead_pinch":{"2":[0,20,20],"3":[16,20,20],"4":[20,20,20]},"coin_pinch":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"badge_lateral":{"2":[0,20,20],"3":[20,20,20],"4":[20,20,20]},"key_lateral":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"card_slide_pick":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"case_pivot":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"dial_limited":{"2":[1,20,20],"3":[1,20,20],"4":[0,20,20]},"dial_regrasp":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"tripod_ball":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"tripod_pen":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"block_reorient":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cap_unscrew":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"pen_fingertip_turn":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"sphere_fine_turn":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cube_face":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"switch_grasp":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"spring_knob":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"driver_reorient":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"brick_pinch":{"2":[0,20,20],"3":[0,20,20],"4":[1,20,20]},"brick_tripod":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"tile_edge":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"eraser_side":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"card_edge":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"stapler_press":{"2":[20,20,20],"3":[20,20,20],"4":[20,20,20]},"mug_handle":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"bowl_rim":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"lid_open":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cap_fixed":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cap_thread":{"2":[1,20,20],"3":[1,20,20],"4":[0,20,20]},"knob_turn":{"2":[5,20,20],"3":[1,20,20],"4":[1,20,20]},"valve_turn":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"ball_quarter":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"ball_reverse":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"ball_regrasp":{"2":[0,20,20],"3":[0,20,20],"4":[0,20,20]},"cloth_corner":{"2":[0,20,2],"3":[0,20,2],"4":[0,20,2]},"pump_press":{"2":[20,20,20],"3":[20,20,20],"4":[20,20,20]}},"rotary":{"dial_limited":{"2":[{"stem":"dial_limited-2-expert","digits":2,"policy":"Expert","seed":100000,"goal":93.3,"angle":93.7,"wins":100,"total":100,"success":true},{"stem":"dial_limited-2-bc_ppo_s0","digits":2,"policy":"BC + PPO","seed":100000,"goal":93.3,"angle":94.3,"wins":90,"total":100,"success":true}],"3":[{"stem":"dial_limited-3-expert","digits":3,"policy":"Expert","seed":100000,"goal":93.3,"angle":93.1,"wins":100,"total":100,"success":true},{"stem":"dial_limited-3-bc_ppo_s0","digits":3,"policy":"BC + PPO","seed":100000,"goal":93.3,"angle":90.6,"wins":100,"total":100,"success":true}],"4":[{"stem":"dial_limited-4-expert","digits":4,"policy":"Expert","seed":100000,"goal":93.3,"angle":94.3,"wins":100,"total":100,"success":true}]},"dial_regrasp":{"2":[{"stem":"dial_regrasp-2-expert","digits":2,"policy":"Expert","seed":0,"goal":360.0,"angle":364.9,"wins":6,"total":6,"success":true}],"3":[{"stem":"dial_regrasp-3-expert","digits":3,"policy":"Expert","seed":0,"goal":360.0,"angle":362.5,"wins":6,"total":6,"success":true}],"4":[{"stem":"dial_regrasp-4-expert","digits":4,"policy":"Expert","seed":0,"goal":360.0,"angle":367.1,"wins":6,"total":6,"success":true}]}},"agents":{"2":{"task":"drawer_push_shut","stem":"drawer_push_shut-2","unit":"mm","digits":2,"fps":25,"seed":1000,"samples":[[0.0,226.07,false,0],[0.02,226.07,false,0],[0.04,226.07,false,0],[0.06,226.07,false,0],[0.08,226.07,false,0],[0.1,226.07,false,0],[0.12,226.07,false,0],[0.14,226.07,false,0],[0.16,226.07,false,0],[0.18,226.07,false,0],[0.2,226.07,false,0],[0.22,226.07,false,0],[0.24,226.07,false,0],[0.26,226.07,false,0],[0.28,226.07,false,0],[0.3,226.07,false,0],[0.32,226.07,false,0],[0.34,226.07,false,0],[0.36,226.07,false,0],[0.38,226.07,false,0],[0.4,226.07,false,0],[0.42,226.07,false,0],[0.44,226.07,false,0],[0.46,226.07,false,0],[0.48,226.07,false,0],[0.5,226.07,false,0],[0.52,226.07,false,0],[0.54,226.07,false,0],[0.56,226.07,false,0],[0.58,226.07,false,0],[0.6,226.07,false,0],[0.62,226.07,false,0],[0.64,226.07,false,0],[0.66,226.07,false,0],[0.68,226.07,false,0],[0.7,226.07,false,0],[0.72,226.07,false,0],[0.74,226.07,false,0],[0.76,226.07,false,0],[0.78,226.07,false,0],[0.8,226.07,false,0],[0.82,226.07,false,0],[0.84,226.07,false,0],[0.86,226.07,false,0],[0.88,226.07,false,0],[0.9,226.07,false,0],[0.92,226.07,false,0],[0.94,226.07,false,0],[0.96,226.07,false,0],[0.98,226.07,false,0],[1.0,226.07,false,0],[1.02,226.07,false,0],[1.04,226.07,false,0],[1.06,226.07,false,0],[1.08,226.07,true,0],[1.1,225.88,true,0],[1.12,224.73,true,0],[1.14,222.48,true,0],[1.16,219.91,true,0],[1.18,217.72,false,0],[1.2,216.21,false,0],[1.22,215.2,true,0],[1.24,214.2,true,0],[1.26,212.71,true,0],[1.28,210.59,true,0],[1.3,208.28,true,0],[1.32,206.35,false,0],[1.34,205.09,false,0],[1.36,204.47,false,0],[1.38,204.4,false,0],[1.4,204.4,true,0],[1.42,204.4,true,0],[1.44,204.4,false,0],[1.46,204.4,true,0],[1.48,204.4,true,0],[1.5,204.4,false,0],[1.52,204.4,false,0],[1.54,204.4,true,0],[1.56,204.39,false,0],[1.58,204.39,true,0],[1.6,204.39,true,0],[1.62,204.39,true,0],[1.64,204.33,true,0],[1.66,203.79,true,0],[1.68,202.82,true,0],[1.7,201.07,true,0],[1.72,199.01,true,0],[1.74,197.16,true,0],[1.76,195.69,true,0],[1.78,194.44,true,0],[1.8,193.15,true,0],[1.82,191.76,true,0],[1.84,190.3,true,0],[1.86,188.85,true,0],[1.88,187.41,true,0],[1.9,185.96,true,0],[1.92,184.51,true,0],[1.94,183.08,true,0],[1.96,181.65,true,0],[1.98,180.22,true,0],[2.0,178.78,true,0],[2.02,177.35,true,0],[2.04,175.91,true,0],[2.06,174.48,true,0],[2.08,173.05,true,0],[2.1,171.61,true,0],[2.12,170.18,true,0],[2.14,168.75,true,0],[2.16,167.32,true,0],[2.18,165.89,true,0],[2.2,164.46,true,0],[2.22,163.03,true,0],[2.24,161.6,true,0],[2.26,160.17,true,0],[2.28,158.74,true,0],[2.3,157.31,true,0],[2.32,155.89,true,0],[2.34,154.46,true,0],[2.36,153.03,true,0],[2.38,151.61,true,0],[2.4,150.18,true,0],[2.42,148.75,true,0],[2.44,147.32,true,0],[2.46,145.9,true,0],[2.48,144.47,true,0],[2.5,143.04,true,0],[2.52,141.61,true,0],[2.54,140.18,true,0],[2.56,138.76,true,0],[2.58,137.33,true,0],[2.6,135.9,true,0],[2.62,134.47,true,0],[2.64,133.05,true,0],[2.66,131.62,true,0],[2.68,130.19,true,0],[2.7,128.76,true,0],[2.72,127.34,true,0],[2.74,125.91,true,0],[2.76,124.48,true,0],[2.78,123.05,true,0],[2.8,121.63,true,0],[2.82,120.2,true,0],[2.84,118.77,true,0],[2.86,117.34,true,0],[2.88,115.92,true,0],[2.9,114.49,true,0],[2.92,113.06,true,0],[2.94,111.63,true,0],[2.96,110.21,true,0],[2.98,108.78,true,0],[3.0,107.35,true,0],[3.02,105.92,true,0],[3.04,104.5,true,0],[3.06,103.07,true,0],[3.08,101.64,true,0],[3.1,100.21,true,0],[3.12,98.79,true,0],[3.14,97.36,true,0],[3.16,95.93,true,0],[3.18,94.5,true,0],[3.2,93.08,true,0],[3.22,91.65,true,0],[3.24,90.22,true,0],[3.26,88.79,true,0],[3.28,87.37,true,0],[3.3,85.94,true,0],[3.32,84.51,true,0],[3.34,83.08,true,0],[3.36,81.66,true,0],[3.38,80.23,true,0],[3.4,78.8,true,0],[3.42,77.37,true,0],[3.44,75.94,true,0],[3.46,74.52,true,0],[3.48,73.09,true,0],[3.5,71.66,true,0],[3.52,70.23,true,0],[3.54,68.81,true,0],[3.56,67.38,true,0],[3.58,65.95,true,0],[3.6,64.52,true,0],[3.62,63.1,true,0],[3.64,61.67,true,0],[3.66,60.24,true,0],[3.68,58.81,true,0],[3.7,57.39,true,0],[3.72,55.96,true,0],[3.74,54.53,true,0],[3.76,53.1,true,0],[3.78,51.68,true,0],[3.8,50.25,true,0],[3.82,48.82,true,0],[3.84,47.39,true,0],[3.86,45.97,true,0],[3.88,44.54,true,0],[3.9,43.11,true,0],[3.92,41.68,true,0],[3.94,40.26,true,0],[3.96,38.83,true,0],[3.98,37.4,true,0],[4.0,35.97,true,0],[4.02,34.55,true,0],[4.04,33.12,true,0],[4.06,31.69,true,0],[4.08,30.26,true,0],[4.1,28.84,true,0],[4.12,27.41,true,0],[4.14,25.98,true,0],[4.16,24.55,true,0],[4.18,23.13,true,0],[4.2,21.7,true,0],[4.22,20.27,true,0],[4.24,18.84,true,0],[4.26,17.42,true,0],[4.28,16.15,true,0],[4.3,15.4,true,0],[4.32,14.93,true,0],[4.34,14.39,true,0],[4.36,13.65,true,0],[4.38,12.75,true,0],[4.4,11.79,true,0],[4.42,10.85,true,0],[4.44,9.95,true,0],[4.46,9.1,true,0],[4.48,8.25,true,0],[4.5,7.4,true,0],[4.52,6.54,true,0],[4.54,5.67,true,0],[4.56,4.79,true,0],[4.58,3.91,true,0],[4.6,3.03,true,0],[4.62,2.43,false,0],[4.64,2.36,false,1],[4.66,2.36,false,2],[4.68,2.36,false,3],[4.7,2.36,false,4],[4.72,2.36,false,5],[4.74,2.36,false,6],[4.76,2.36,false,7],[4.78,2.36,false,8],[4.8,2.36,false,9],[4.82,2.36,false,10],[4.84,2.36,false,11],[4.86,2.36,false,12],[4.88,2.36,false,13],[4.9,2.36,false,14],[4.92,2.36,false,15],[4.94,2.36,false,16],[4.96,2.36,false,17],[4.98,2.36,false,18],[5.0,2.36,false,19],[5.02,2.36,false,20],[5.04,2.36,false,21],[5.06,2.36,false,22],[5.08,2.36,false,23],[5.1,2.36,false,24],[5.12,2.36,false,25]],"result":"success","loaded":["index"],"rate":1,"successes":17,"trials":20,"miss":"drawer_push_shut-2-miss"},"3":{"task":"drawer_push_shut","stem":"drawer_push_shut-3","unit":"mm","digits":3,"fps":25,"seed":1000,"samples":[[0.0,226.07,false,0],[0.02,226.07,false,0],[0.04,226.07,false,0],[0.06,226.07,false,0],[0.08,226.07,false,0],[0.1,226.07,false,0],[0.12,226.07,false,0],[0.14,226.07,false,0],[0.16,226.07,false,0],[0.18,226.07,false,0],[0.2,226.07,false,0],[0.22,226.07,false,0],[0.24,226.07,false,0],[0.26,226.07,false,0],[0.28,226.07,false,0],[0.3,226.07,false,0],[0.32,226.07,false,0],[0.34,226.07,false,0],[0.36,226.07,false,0],[0.38,226.07,false,0],[0.4,226.07,false,0],[0.42,226.07,false,0],[0.44,226.07,false,0],[0.46,226.07,false,0],[0.48,226.07,false,0],[0.5,226.07,false,0],[0.52,226.07,false,0],[0.54,226.07,false,0],[0.56,226.07,false,0],[0.58,226.07,false,0],[0.6,226.07,false,0],[0.62,226.07,false,0],[0.64,226.07,false,0],[0.66,226.07,false,0],[0.68,226.07,false,0],[0.7,226.07,false,0],[0.72,226.07,false,0],[0.74,226.07,false,0],[0.76,226.07,false,0],[0.78,226.07,false,0],[0.8,226.07,false,0],[0.82,226.07,false,0],[0.84,226.07,false,0],[0.86,226.07,false,0],[0.88,226.07,false,0],[0.9,226.07,false,0],[0.92,226.07,false,0],[0.94,226.07,false,0],[0.96,226.07,false,0],[0.98,226.07,false,0],[1.0,226.07,false,0],[1.02,226.07,false,0],[1.04,226.07,false,0],[1.06,226.07,false,0],[1.08,226.07,false,0],[1.1,226.07,false,0],[1.12,226.07,false,0],[1.14,226.07,false,0],[1.16,226.07,false,0],[1.18,226.07,false,0],[1.2,226.02,true,0],[1.22,225.45,true,0],[1.24,223.78,true,0],[1.26,221.31,true,0],[1.28,218.85,true,0],[1.3,216.83,true,0],[1.32,215.23,true,0],[1.34,213.85,true,0],[1.36,212.46,true,0],[1.38,210.89,true,0],[1.4,209.14,true,0],[1.42,207.34,true,0],[1.44,205.55,true,0],[1.46,203.81,true,0],[1.48,202.11,true,0],[1.5,200.44,true,0],[1.52,198.75,true,0],[1.54,197.05,true,0],[1.56,195.32,true,0],[1.58,193.59,true,0],[1.6,191.88,true,0],[1.62,190.18,true,0],[1.64,188.48,true,0],[1.66,186.78,true,0],[1.68,185.07,true,0],[1.7,183.37,true,0],[1.72,181.66,true,0],[1.74,179.95,true,0],[1.76,178.25,true,0],[1.78,176.55,true,0],[1.8,174.85,true,0],[1.82,173.15,true,0],[1.84,171.46,true,0],[1.86,169.77,true,0],[1.88,168.07,true,0],[1.9,166.38,true,0],[1.92,164.69,true,0],[1.94,163.0,true,0],[1.96,161.31,true,0],[1.98,159.62,true,0],[2.0,157.94,true,0],[2.02,156.25,true,0],[2.04,154.55,true,0],[2.06,152.84,true,0],[2.08,151.14,true,0],[2.1,149.43,true,0],[2.12,147.71,true,0],[2.14,145.99,true,0],[2.16,144.28,true,0],[2.18,142.57,true,0],[2.2,140.86,true,0],[2.22,139.16,true,0],[2.24,137.45,true,0],[2.26,135.74,true,0],[2.28,134.04,true,0],[2.3,132.32,true,0],[2.32,130.6,true,0],[2.34,128.86,true,0],[2.36,127.12,true,0],[2.38,125.37,true,0],[2.4,123.62,true,0],[2.42,121.88,true,0],[2.44,120.13,true,0],[2.46,118.38,true,0],[2.48,116.57,false,0],[2.5,114.74,false,0],[2.52,113.0,false,0],[2.54,111.64,false,0],[2.56,110.92,false,0],[2.58,110.78,true,0],[2.6,110.46,true,0],[2.62,109.35,true,0],[2.64,107.37,true,0],[2.66,105.17,true,0],[2.68,103.23,true,0],[2.7,101.61,true,0],[2.72,100.1,true,0],[2.74,98.53,true,0],[2.76,96.89,true,0],[2.78,95.22,true,0],[2.8,93.57,true,0],[2.82,91.94,true,0],[2.84,90.31,true,0],[2.86,88.69,true,0],[2.88,87.05,true,0],[2.9,85.42,true,0],[2.92,83.79,true,0],[2.94,82.16,true,0],[2.96,80.54,true,0],[2.98,78.91,true,0],[3.0,77.28,true,0],[3.02,75.66,true,0],[3.04,74.04,true,0],[3.06,72.42,true,0],[3.08,70.8,true,0],[3.1,69.18,true,0],[3.12,67.56,true,0],[3.14,65.94,true,0],[3.16,64.32,true,0],[3.18,62.71,true,0],[3.2,61.09,true,0],[3.22,59.48,true,0],[3.24,57.86,true,0],[3.26,56.25,true,0],[3.28,54.64,true,0],[3.3,53.03,true,0],[3.32,51.42,true,0],[3.34,49.81,true,0],[3.36,48.2,true,0],[3.38,46.6,true,0],[3.4,44.99,true,0],[3.42,43.39,true,0],[3.44,41.78,true,0],[3.46,40.18,true,0],[3.48,38.58,true,0],[3.5,36.97,true,0],[3.52,35.37,true,0],[3.54,33.77,true,0],[3.56,32.17,true,0],[3.58,30.57,true,0],[3.6,28.98,true,0],[3.62,27.38,true,0],[3.64,25.78,true,0],[3.66,24.19,true,0],[3.68,22.59,true,0],[3.7,21.0,true,0],[3.72,19.41,true,0],[3.74,17.82,true,0],[3.76,16.45,true,0],[3.78,15.61,true,0],[3.8,14.92,true,0],[3.82,14.01,true,0],[3.84,13.1,true,0],[3.86,12.32,true,0],[3.88,11.55,true,0],[3.9,10.71,true,0],[3.92,9.83,true,0],[3.94,8.96,true,0],[3.96,8.1,true,0],[3.98,7.25,true,0],[4.0,6.41,true,0],[4.02,5.56,true,0],[4.04,4.71,true,0],[4.06,3.86,true,0],[4.08,3.01,true,0],[4.1,2.45,false,0],[4.12,2.39,false,1],[4.14,2.39,false,2],[4.16,2.39,false,3],[4.18,2.39,false,4],[4.2,2.39,false,5],[4.22,2.39,false,6],[4.24,2.39,false,7],[4.26,2.39,false,8],[4.28,2.39,false,9],[4.3,2.39,false,10],[4.32,2.39,false,11],[4.34,2.39,false,12],[4.36,2.39,false,13],[4.38,2.39,false,14],[4.4,2.39,false,15],[4.42,2.39,false,16],[4.44,2.39,false,17],[4.46,2.39,false,18],[4.48,2.39,false,19],[4.5,2.39,false,20],[4.52,2.39,false,21],[4.54,2.39,false,22],[4.56,2.39,false,23],[4.58,2.39,false,24],[4.6,2.39,false,25]],"result":"success","loaded":["index","middle"],"rate":1,"successes":20,"trials":20},"4":{"task":"drawer_push_shut","stem":"drawer_push_shut-4","unit":"mm","digits":4,"fps":25,"seed":1000,"samples":[[0.0,226.07,false,0],[0.02,226.07,false,0],[0.04,226.07,false,0],[0.06,226.07,false,0],[0.08,226.07,false,0],[0.1,226.07,false,0],[0.12,226.07,false,0],[0.14,226.07,false,0],[0.16,226.07,false,0],[0.18,226.07,false,0],[0.2,226.07,false,0],[0.22,226.07,false,0],[0.24,226.07,false,0],[0.26,226.07,false,0],[0.28,226.07,false,0],[0.3,226.07,false,0],[0.32,226.07,false,0],[0.34,226.07,false,0],[0.36,226.07,false,0],[0.38,226.07,false,0],[0.4,226.07,false,0],[0.42,226.07,false,0],[0.44,226.07,false,0],[0.46,226.07,false,0],[0.48,226.07,false,0],[0.5,226.07,false,0],[0.52,226.07,false,0],[0.54,226.07,false,0],[0.56,226.07,false,0],[0.58,226.07,false,0],[0.6,226.07,false,0],[0.62,226.07,false,0],[0.64,226.07,false,0],[0.66,226.07,false,0],[0.68,226.07,false,0],[0.7,226.07,false,0],[0.72,226.07,false,0],[0.74,226.07,false,0],[0.76,226.07,false,0],[0.78,226.07,false,0],[0.8,226.07,false,0],[0.82,226.07,false,0],[0.84,226.07,false,0],[0.86,226.07,false,0],[0.88,226.07,false,0],[0.9,226.07,false,0],[0.92,226.07,false,0],[0.94,226.07,false,0],[0.96,226.07,false,0],[0.98,226.07,false,0],[1.0,226.07,false,0],[1.02,226.07,false,0],[1.04,226.07,false,0],[1.06,226.07,false,0],[1.08,226.07,false,0],[1.1,226.07,false,0],[1.12,226.07,false,0],[1.14,226.07,false,0],[1.16,226.07,false,0],[1.18,226.07,false,0],[1.2,226.07,false,0],[1.22,226.07,false,0],[1.24,226.07,false,0],[1.26,226.07,false,0],[1.28,226.07,false,0],[1.3,226.07,false,0],[1.32,226.07,false,0],[1.34,226.07,false,0],[1.36,226.07,false,0],[1.38,226.07,false,0],[1.4,226.07,false,0],[1.42,226.07,false,0],[1.44,226.07,false,0],[1.46,226.07,false,0],[1.48,226.07,false,0],[1.5,226.07,false,0],[1.52,226.07,false,0],[1.54,226.07,false,0],[1.56,226.07,false,0],[1.58,226.07,false,0],[1.6,226.07,false,0],[1.62,226.07,false,0],[1.64,226.07,false,0],[1.66,226.07,false,0],[1.68,226.07,false,0],[1.7,226.07,false,0],[1.72,226.07,false,0],[1.74,226.07,true,0],[1.76,225.94,true,0],[1.78,225.3,true,0],[1.8,223.72,true,0],[1.82,221.69,true,0],[1.84,219.86,true,0],[1.86,218.38,true,0],[1.88,217.08,true,0],[1.9,215.77,true,0],[1.92,214.41,true,0],[1.94,213.01,true,0],[1.96,211.55,true,0],[1.98,210.08,true,0],[2.0,208.62,true,0],[2.02,207.16,true,0],[2.04,205.71,true,0],[2.06,204.26,true,0],[2.08,202.8,true,0],[2.1,201.33,true,0],[2.12,199.87,true,0],[2.14,198.41,true,0],[2.16,196.94,true,0],[2.18,195.46,true,0],[2.2,193.97,true,0],[2.22,192.46,true,0],[2.24,190.96,true,0],[2.26,189.48,true,0],[2.28,188.03,true,0],[2.3,186.58,true,0],[2.32,185.12,true,0],[2.34,183.64,true,0],[2.36,182.14,true,0],[2.38,180.64,true,0],[2.4,179.14,true,0],[2.42,177.65,true,0],[2.44,176.16,true,0],[2.46,174.68,true,0],[2.48,173.19,true,0],[2.5,171.7,true,0],[2.52,170.2,true,0],[2.54,168.7,true,0],[2.56,167.2,true,0],[2.58,165.71,true,0],[2.6,164.21,true,0],[2.62,162.72,true,0],[2.64,161.22,true,0],[2.66,159.72,true,0],[2.68,158.23,true,0],[2.7,156.73,true,0],[2.72,155.23,true,0],[2.74,153.73,true,0],[2.76,152.23,true,0],[2.78,150.74,true,0],[2.8,149.24,true,0],[2.82,147.74,true,0],[2.84,146.24,true,0],[2.86,144.74,true,0],[2.88,143.24,true,0],[2.9,141.74,true,0],[2.92,140.24,true,0],[2.94,138.74,true,0],[2.96,137.24,true,0],[2.98,135.74,true,0],[3.0,134.24,true,0],[3.02,132.74,true,0],[3.04,131.25,true,0],[3.06,129.75,true,0],[3.08,128.25,true,0],[3.1,126.75,true,0],[3.12,125.25,true,0],[3.14,123.75,true,0],[3.16,122.25,true,0],[3.18,120.75,true,0],[3.2,119.25,true,0],[3.22,117.75,true,0],[3.24,116.25,true,0],[3.26,114.75,true,0],[3.28,113.25,true,0],[3.3,111.75,true,0],[3.32,110.25,true,0],[3.34,108.75,true,0],[3.36,107.25,true,0],[3.38,105.75,true,0],[3.4,104.25,true,0],[3.42,102.75,true,0],[3.44,101.25,true,0],[3.46,99.75,true,0],[3.48,98.25,true,0],[3.5,96.75,true,0],[3.52,95.25,true,0],[3.54,93.75,true,0],[3.56,92.25,true,0],[3.58,90.75,true,0],[3.6,89.25,true,0],[3.62,87.75,true,0],[3.64,86.25,true,0],[3.66,84.75,true,0],[3.68,83.25,true,0],[3.7,81.75,true,0],[3.72,80.25,true,0],[3.74,78.75,true,0],[3.76,77.25,true,0],[3.78,75.75,true,0],[3.8,74.25,true,0],[3.82,72.75,true,0],[3.84,71.25,true,0],[3.86,69.75,true,0],[3.88,68.25,true,0],[3.9,66.76,true,0],[3.92,65.26,true,0],[3.94,63.76,true,0],[3.96,62.26,true,0],[3.98,60.76,true,0],[4.0,59.26,true,0],[4.02,57.76,true,0],[4.04,56.26,true,0],[4.06,54.76,true,0],[4.08,53.26,true,0],[4.1,51.76,true,0],[4.12,50.26,true,0],[4.14,48.76,true,0],[4.16,47.26,true,0],[4.18,45.76,true,0],[4.2,44.26,true,0],[4.22,42.76,true,0],[4.24,41.26,true,0],[4.26,39.76,true,0],[4.28,38.26,true,0],[4.3,36.76,true,0],[4.32,35.26,true,0],[4.34,33.76,true,0],[4.36,32.26,true,0],[4.38,30.76,true,0],[4.4,29.26,true,0],[4.42,27.76,true,0],[4.44,26.26,true,0],[4.46,24.76,true,0],[4.48,23.26,true,0],[4.5,21.76,true,0],[4.52,20.26,true,0],[4.54,18.76,true,0],[4.56,17.26,true,0],[4.58,15.93,false,0],[4.6,15.18,false,0],[4.62,14.82,true,0],[4.64,14.38,true,0],[4.66,13.71,true,0],[4.68,12.77,true,0],[4.7,11.72,true,0],[4.72,10.74,true,0],[4.74,9.85,true,0],[4.76,8.98,true,0],[4.78,8.1,true,0],[4.8,7.22,true,0],[4.82,6.33,true,0],[4.84,5.45,true,0],[4.86,4.56,true,0],[4.88,3.66,true,0],[4.9,2.77,true,0],[4.92,2.18,false,0],[4.94,2.12,false,1],[4.96,2.12,false,2],[4.98,2.12,false,3],[5.0,2.12,false,4],[5.02,2.12,false,5],[5.04,2.12,false,6],[5.06,2.12,false,7],[5.08,2.12,false,8],[5.1,2.12,false,9],[5.12,2.12,false,10],[5.14,2.12,false,11],[5.16,2.12,false,12],[5.18,2.12,false,13],[5.2,2.12,false,14],[5.22,2.12,false,15],[5.24,2.12,false,16],[5.26,2.12,false,17],[5.28,2.12,false,18],[5.3,2.12,false,19],[5.32,2.12,false,20],[5.34,2.12,false,21],[5.36,2.12,false,22],[5.38,2.12,false,23],[5.4,2.12,false,24],[5.42,2.12,false,25]],"result":"success","loaded":["index","middle","ring"],"rate":1,"successes":20,"trials":20}},"sticks":{"2":{"seed":1000,"digits":2,"success":false,"result":"Grip lost during lift","steps":294,"both_controlled_tip_frames":79,"peak_gripped_lift_mm":11.54,"best_hold":0,"loaded_digits":["index","thumb"],"stem":"chopstick_lift-2","task":"chopstick_lift","successes":0,"trials":20},"3":{"seed":1000,"digits":3,"success":false,"result":"Grip lost during lift","steps":292,"both_controlled_tip_frames":84,"peak_gripped_lift_mm":2.05,"best_hold":0,"loaded_digits":["index","middle","thumb"],"stem":"chopstick_lift-3","task":"chopstick_lift","successes":0,"trials":20},"4":{"seed":1000,"digits":4,"success":false,"result":"Two-tip grip not secured","steps":279,"both_controlled_tip_frames":11,"peak_gripped_lift_mm":0.05,"best_hold":0,"loaded_digits":["index","middle","thumb"],"stem":"chopstick_lift-4","task":"chopstick_lift","successes":0,"trials":20}},"films":{"cabinet_swing_shut":{"task":"cabinet_swing_shut","seed":1000,"digits":2,"samples":[[0.0,60.12,false,0],[0.02,60.12,false,0],[0.04,60.12,false,0],[0.06,60.12,false,0],[0.08,60.12,false,0],[0.1,60.12,false,0],[0.12,60.12,false,0],[0.14,60.12,false,0],[0.16,60.12,false,0],[0.18,60.12,false,0],[0.2,60.12,false,0],[0.22,60.12,false,0],[0.24,60.12,false,0],[0.26,60.12,false,0],[0.28,60.06,false,0],[0.3,59.6,false,0],[0.32,58.89,false,0],[0.34,58.12,false,0],[0.36,57.4,false,0],[0.38,56.71,false,0],[0.4,56.05,false,0],[0.42,55.42,false,0],[0.44,54.82,false,0],[0.46,54.25,false,0],[0.48,53.71,false,0],[0.5,53.2,false,0],[0.52,52.71,false,0],[0.54,52.26,false,0],[0.56,51.82,false,0],[0.58,51.41,false,0],[0.6,51.02,false,0],[0.62,50.66,false,0],[0.64,50.32,false,0],[0.66,49.99,false,0],[0.68,49.69,false,0],[0.7,49.41,false,0],[0.72,49.15,false,0],[0.74,48.9,false,0],[0.76,48.68,false,0],[0.78,48.47,false,0],[0.8,48.27,false,0],[0.82,48.1,false,0],[0.84,47.94,false,0],[0.86,47.79,false,0],[0.88,47.66,false,0],[0.9,47.54,false,0],[0.92,47.44,false,0],[0.94,47.34,false,0],[0.96,47.27,false,0],[0.98,47.2,false,0],[1.0,47.14,false,0],[1.02,47.1,false,0],[1.04,47.07,false,0],[1.06,47.05,false,0],[1.08,47.04,false,0],[1.1,47.03,false,0],[1.12,47.03,true,0],[1.14,46.72,false,0],[1.16,46.06,true,0],[1.18,45.2,false,0],[1.2,44.34,false,0],[1.22,43.52,false,0],[1.24,42.74,false,0],[1.26,41.99,false,0],[1.28,41.28,false,0],[1.3,40.6,false,0],[1.32,39.96,false,0],[1.34,39.34,false,0],[1.36,38.75,false,0],[1.38,38.2,false,0],[1.4,37.67,false,0],[1.42,37.17,false,0],[1.44,36.69,false,0],[1.46,36.24,false,0],[1.48,35.8,false,0],[1.5,35.28,true,0],[1.52,34.68,true,0],[1.54,34.01,false,0],[1.56,33.32,false,0],[1.58,32.65,false,0],[1.6,32.02,false,0],[1.62,31.42,false,0],[1.64,30.85,false,0],[1.66,30.31,false,0],[1.68,29.79,false,0],[1.7,29.31,false,0],[1.72,28.84,false,0],[1.74,28.4,false,0],[1.76,27.94,false,0],[1.78,27.41,true,0],[1.8,26.85,false,0],[1.82,26.31,false,0],[1.84,25.79,false,0],[1.86,25.3,false,0],[1.88,24.84,false,0],[1.9,24.35,true,0],[1.92,23.81,true,0],[1.94,23.23,false,0],[1.96,22.66,false,0],[1.98,22.12,false,0],[2.0,21.6,false,0],[2.02,21.12,false,0],[2.04,20.66,false,0],[2.06,20.22,false,0],[2.08,19.8,false,0],[2.1,19.35,true,0],[2.12,18.84,true,0],[2.14,18.3,false,0],[2.16,17.76,false,0],[2.18,17.24,false,0],[2.2,16.75,false,0],[2.22,16.29,false,0],[2.24,15.85,false,0],[2.26,15.43,false,0],[2.28,14.98,false,0],[2.3,14.52,true,0],[2.32,14.05,true,0],[2.34,13.55,true,0],[2.36,13.05,false,0],[2.38,12.56,false,0],[2.4,12.08,false,0],[2.42,11.62,false,0],[2.44,11.18,false,0],[2.46,10.75,false,0],[2.48,10.31,false,0],[2.5,9.85,false,0],[2.52,9.37,false,0],[2.54,8.89,false,0],[2.56,8.4,false,0],[2.58,7.94,false,0],[2.6,7.49,false,0],[2.62,7.06,false,0],[2.64,6.63,false,0],[2.66,6.2,false,0],[2.68,5.73,false,0],[2.7,5.26,false,0],[2.72,4.78,false,0],[2.74,4.32,false,0],[2.76,3.87,false,0],[2.78,3.45,false,0],[2.8,3.03,false,0],[2.82,2.59,false,0],[2.84,2.14,false,0],[2.86,1.67,false,0],[2.88,1.2,false,0],[2.9,0.74,false,0],[2.92,0.3,false,0],[2.94,0,true,0],[2.96,0,true,0],[2.98,0,false,1],[3.0,0,false,2],[3.02,0,false,3],[3.04,0,false,4],[3.06,0,false,5],[3.08,0,false,6],[3.1,0,false,7],[3.12,0,false,8],[3.14,0,false,9],[3.16,0,false,10],[3.18,0,false,11],[3.2,0,false,12],[3.22,0,false,13],[3.24,0,false,14],[3.26,0,false,15],[3.28,0,false,16],[3.3,0,false,17],[3.32,0,false,18],[3.34,0,false,19],[3.36,0,false,20],[3.38,0,false,21],[3.4,0,false,22],[3.42,0,false,23],[3.44,0,false,24],[3.46,0,false,25]],"unit":"\u00b0","result":"success","dt":0.02,"fps":25},"drawer_push_shut":{"task":"drawer_push_shut","stem":"drawer_push_shut-2","unit":"mm","digits":2,"fps":25,"seed":1000,"samples":[[0.0,226.07,false,0],[0.02,226.07,false,0],[0.04,226.07,false,0],[0.06,226.07,false,0],[0.08,226.07,false,0],[0.1,226.07,false,0],[0.12,226.07,false,0],[0.14,226.07,false,0],[0.16,226.07,false,0],[0.18,226.07,false,0],[0.2,226.07,false,0],[0.22,226.07,false,0],[0.24,226.07,false,0],[0.26,226.07,false,0],[0.28,226.07,false,0],[0.3,226.07,false,0],[0.32,226.07,false,0],[0.34,226.07,false,0],[0.36,226.07,false,0],[0.38,226.07,false,0],[0.4,226.07,false,0],[0.42,226.07,false,0],[0.44,226.07,false,0],[0.46,226.07,false,0],[0.48,226.07,false,0],[0.5,226.07,false,0],[0.52,226.07,false,0],[0.54,226.07,false,0],[0.56,226.07,false,0],[0.58,226.07,false,0],[0.6,226.07,false,0],[0.62,226.07,false,0],[0.64,226.07,false,0],[0.66,226.07,false,0],[0.68,226.07,false,0],[0.7,226.07,false,0],[0.72,226.07,false,0],[0.74,226.07,false,0],[0.76,226.07,false,0],[0.78,226.07,false,0],[0.8,226.07,false,0],[0.82,226.07,false,0],[0.84,226.07,false,0],[0.86,226.07,false,0],[0.88,226.07,false,0],[0.9,226.07,false,0],[0.92,226.07,false,0],[0.94,226.07,false,0],[0.96,226.07,false,0],[0.98,226.07,false,0],[1.0,226.07,false,0],[1.02,226.07,false,0],[1.04,226.07,false,0],[1.06,226.07,false,0],[1.08,226.07,true,0],[1.1,225.88,true,0],[1.12,224.73,true,0],[1.14,222.48,true,0],[1.16,219.91,true,0],[1.18,217.72,false,0],[1.2,216.21,false,0],[1.22,215.2,true,0],[1.24,214.2,true,0],[1.26,212.71,true,0],[1.28,210.59,true,0],[1.3,208.28,true,0],[1.32,206.35,false,0],[1.34,205.09,false,0],[1.36,204.47,false,0],[1.38,204.4,false,0],[1.4,204.4,true,0],[1.42,204.4,true,0],[1.44,204.4,false,0],[1.46,204.4,true,0],[1.48,204.4,true,0],[1.5,204.4,false,0],[1.52,204.4,false,0],[1.54,204.4,true,0],[1.56,204.39,false,0],[1.58,204.39,true,0],[1.6,204.39,true,0],[1.62,204.39,true,0],[1.64,204.33,true,0],[1.66,203.79,true,0],[1.68,202.82,true,0],[1.7,201.07,true,0],[1.72,199.01,true,0],[1.74,197.16,true,0],[1.76,195.69,true,0],[1.78,194.44,true,0],[1.8,193.15,true,0],[1.82,191.76,true,0],[1.84,190.3,true,0],[1.86,188.85,true,0],[1.88,187.41,true,0],[1.9,185.96,true,0],[1.92,184.51,true,0],[1.94,183.08,true,0],[1.96,181.65,true,0],[1.98,180.22,true,0],[2.0,178.78,true,0],[2.02,177.35,true,0],[2.04,175.91,true,0],[2.06,174.48,true,0],[2.08,173.05,true,0],[2.1,171.61,true,0],[2.12,170.18,true,0],[2.14,168.75,true,0],[2.16,167.32,true,0],[2.18,165.89,true,0],[2.2,164.46,true,0],[2.22,163.03,true,0],[2.24,161.6,true,0],[2.26,160.17,true,0],[2.28,158.74,true,0],[2.3,157.31,true,0],[2.32,155.89,true,0],[2.34,154.46,true,0],[2.36,153.03,true,0],[2.38,151.61,true,0],[2.4,150.18,true,0],[2.42,148.75,true,0],[2.44,147.32,true,0],[2.46,145.9,true,0],[2.48,144.47,true,0],[2.5,143.04,true,0],[2.52,141.61,true,0],[2.54,140.18,true,0],[2.56,138.76,true,0],[2.58,137.33,true,0],[2.6,135.9,true,0],[2.62,134.47,true,0],[2.64,133.05,true,0],[2.66,131.62,true,0],[2.68,130.19,true,0],[2.7,128.76,true,0],[2.72,127.34,true,0],[2.74,125.91,true,0],[2.76,124.48,true,0],[2.78,123.05,true,0],[2.8,121.63,true,0],[2.82,120.2,true,0],[2.84,118.77,true,0],[2.86,117.34,true,0],[2.88,115.92,true,0],[2.9,114.49,true,0],[2.92,113.06,true,0],[2.94,111.63,true,0],[2.96,110.21,true,0],[2.98,108.78,true,0],[3.0,107.35,true,0],[3.02,105.92,true,0],[3.04,104.5,true,0],[3.06,103.07,true,0],[3.08,101.64,true,0],[3.1,100.21,true,0],[3.12,98.79,true,0],[3.14,97.36,true,0],[3.16,95.93,true,0],[3.18,94.5,true,0],[3.2,93.08,true,0],[3.22,91.65,true,0],[3.24,90.22,true,0],[3.26,88.79,true,0],[3.28,87.37,true,0],[3.3,85.94,true,0],[3.32,84.51,true,0],[3.34,83.08,true,0],[3.36,81.66,true,0],[3.38,80.23,true,0],[3.4,78.8,true,0],[3.42,77.37,true,0],[3.44,75.94,true,0],[3.46,74.52,true,0],[3.48,73.09,true,0],[3.5,71.66,true,0],[3.52,70.23,true,0],[3.54,68.81,true,0],[3.56,67.38,true,0],[3.58,65.95,true,0],[3.6,64.52,true,0],[3.62,63.1,true,0],[3.64,61.67,true,0],[3.66,60.24,true,0],[3.68,58.81,true,0],[3.7,57.39,true,0],[3.72,55.96,true,0],[3.74,54.53,true,0],[3.76,53.1,true,0],[3.78,51.68,true,0],[3.8,50.25,true,0],[3.82,48.82,true,0],[3.84,47.39,true,0],[3.86,45.97,true,0],[3.88,44.54,true,0],[3.9,43.11,true,0],[3.92,41.68,true,0],[3.94,40.26,true,0],[3.96,38.83,true,0],[3.98,37.4,true,0],[4.0,35.97,true,0],[4.02,34.55,true,0],[4.04,33.12,true,0],[4.06,31.69,true,0],[4.08,30.26,true,0],[4.1,28.84,true,0],[4.12,27.41,true,0],[4.14,25.98,true,0],[4.16,24.55,true,0],[4.18,23.13,true,0],[4.2,21.7,true,0],[4.22,20.27,true,0],[4.24,18.84,true,0],[4.26,17.42,true,0],[4.28,16.15,true,0],[4.3,15.4,true,0],[4.32,14.93,true,0],[4.34,14.39,true,0],[4.36,13.65,true,0],[4.38,12.75,true,0],[4.4,11.79,true,0],[4.42,10.85,true,0],[4.44,9.95,true,0],[4.46,9.1,true,0],[4.48,8.25,true,0],[4.5,7.4,true,0],[4.52,6.54,true,0],[4.54,5.67,true,0],[4.56,4.79,true,0],[4.58,3.91,true,0],[4.6,3.03,true,0],[4.62,2.43,false,0],[4.64,2.36,false,1],[4.66,2.36,false,2],[4.68,2.36,false,3],[4.7,2.36,false,4],[4.72,2.36,false,5],[4.74,2.36,false,6],[4.76,2.36,false,7],[4.78,2.36,false,8],[4.8,2.36,false,9],[4.82,2.36,false,10],[4.84,2.36,false,11],[4.86,2.36,false,12],[4.88,2.36,false,13],[4.9,2.36,false,14],[4.92,2.36,false,15],[4.94,2.36,false,16],[4.96,2.36,false,17],[4.98,2.36,false,18],[5.0,2.36,false,19],[5.02,2.36,false,20],[5.04,2.36,false,21],[5.06,2.36,false,22],[5.08,2.36,false,23],[5.1,2.36,false,24],[5.12,2.36,false,25]],"result":"success","loaded":["index"],"rate":1,"successes":17,"trials":20,"miss":"drawer_push_shut-2-miss"}},"rows":[{"id":"drawer_push_shut","title":"Close the storage drawer","object":"PartNet-Mobility 41083 \u00b7 upper drawer in a 79 \u00d7 53 \u00d7 70 cm floor cabinet","setup":"The drawer starts at least 200 mm open on its rails. Its front panel is fully accessible.","success":"Push it to within 4 mm of flush using the fingers, withdraw the hand, and let it rest closed for 0.5 s.","contacts":"A loaded finger must contact the moving drawer at closure. A slow slide and a hands-free end state complete the task.","scene":"Storage cabinet","hand":3,"group":0,"wide":"physics/drawer_push_shut-wide.webp","close":"physics/drawer_push_shut-close.webp","asset":"pm_cabinet_41083","motion":true},{"id":"chopstick_lift","title":"Lift a cube with chopsticks","object":"USDCraft \u00b7 pair of 240 mm wooden chopsticks","setup":"Two loose, tapered sticks lie beside a 16 mm practice cube on the kitchen counter. Each stick weighs 7.67 g.","success":"Lift the cube 30 mm and keep it up for 0.5 s with both tips.","contacts":"Hold each stick with the fingers. Only the final 35 mm of each stick may contact the cube. The cube and sticks must clear the counter.","scene":"Kitchen counter","hand":3,"group":5,"wide":"physics/chopstick_lift-wide.webp","close":"physics/chopstick_lift-close.webp","asset":"ds_R084_01"},{"id":"scissors_cycle","title":"Open and close the kitchen scissors","object":"USDCraft \u00b7 200 mm hinged scissors","setup":"The scissors lie partly open. Each handle loop belongs to a different side of the hinge.","success":"Lift 35 mm, open to 40\u00b0, then close to 8\u00b0 or less and hold still for 0.5 s.","contacts":"The thumb works one finger loop and another digit works the other. Keep the scissors airborne throughout the open\u2013close sequence.","scene":"Kitchen counter","hand":3,"group":5,"wide":"physics/scissors_cycle-wide.webp","close":"physics/scissors_cycle-close.webp","asset":"nv_scissors"},{"id":"handwheel_angle","title":"Align the handwheel with the index","object":"Bench fixture \u00b7 89 mm three-spoke handwheel","setup":"The brass segment starts near zero. A fixed index marks a quarter turn.","success":"Turn the wheel to 90\u00b0 \u00b1 5\u00b0, release it and let it settle for 0.5 s.","contacts":"A finger must load the rim at the target. The wheel must finish with the hand clear and its speed below 0.1 rad/s.","scene":"Maintenance bench","hand":3,"group":0,"wide":"physics/handwheel_angle-wide.webp","close":"physics/handwheel_angle-close.webp","asset":"procedural"},{"id":"handwheel_speed","title":"Turn the handwheel at a steady speed","object":"Bench fixture \u00b7 89 mm three-spoke handwheel","setup":"Use the same rim, bearing and resistance as the alignment task. This trial measures sustained speed.","success":"Maintain positive rotation at 1.0 \u00b1 0.2 rad/s for 0.5 s.","contacts":"Keep a finger loaded on the rim throughout the measured interval.","scene":"Maintenance bench","hand":3,"group":0,"wide":"physics/handwheel_speed-wide.webp","close":"physics/handwheel_speed-close.webp","asset":"procedural"},{"id":"spinner_coast","title":"Flick a spinner and let it coast","object":"Bearing model \u00b7 66 mm three-lobe fidget spinner","setup":"A free spinner rests on its centre cap. Its lobes rotate around the hub on a passive bearing.","success":"Lift the hub 25 mm, flick a lobe above 3 rad/s, let it go and complete a full free revolution. Continue coasting for 0.5 s.","contacts":"Thumb and another digit hold the hub during the flick and coast. Keep the hub below 1 rad/s and the rotor clear of the hand during coasting.","scene":"Office desk","hand":3,"group":3,"wide":"physics/spinner_coast-wide.webp","close":"physics/spinner_coast-close.webp","asset":"procedural"},{"id":"marker_to_palm","title":"Shift a marker into the palm","object":"YCB 040 \u00b7 121 mm large marker","setup":"Acquire a free marker and lift it 60 mm. The measured wrist pose then locks for the in-hand phase.","success":"Shift the shaft 18\u201335 mm towards the palm. Finish within 10 mm of its initial line and 12\u00b0 of its starting axis for 0.5 s.","contacts":"Acquire with thumb and another digit. Finish with simultaneous finger and palm contact. The table cannot support the marker.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/marker_to_palm-wide.webp","close":"physics/marker_to_palm-close.webp","asset":"ycb_large_marker"},{"id":"rolling_pin_pass","title":"Roll a pin across the pastry mat","object":"USDCraft \u00b7 500 mm French rolling pin","setup":"A 340 g wooden pin lies across a pastry mat. Its middle rolling diameter is 40 mm.","success":"Roll at least 80 mm along the mat. At least 85% of the credited travel must match the pin\u2019s forward rotation. Hold the result for 0.5 s.","contacts":"A finger or palm drives the pin against the mat. Keep its axis within 8\u00b0 of the starting lane and lateral drift under 15 mm during credited travel.","scene":"Kitchen counter","hand":3,"group":2,"wide":"physics/rolling_pin_pass-wide.webp","close":"physics/rolling_pin_pass-close.webp","asset":"ds_R075_01"},{"id":"ball_speed","title":"Rotate a held ball at a steady speed","object":"Instrumented model \u00b7 64 mm marked sphere","setup":"Start from a settled fingertip grasp under gravity with the wrist fixed.","success":"Maintain 1.0 \u00b1 0.2 rad/s about the wrist\u2019s positive z-axis for 0.5 s. Keep off-axis speed below 0.35 rad/s.","contacts":"At least two fingers contact the ball throughout the scored interval. Palm or table support terminates the trial.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/ball_speed-wide.webp","close":"physics/ball_speed-close.webp","asset":"procedural"},{"id":"cabinet_swing_shut","title":"Swing the cabinet door closed","object":"PartNet-Mobility 40147 \u00b7 swing door","setup":"The framed cabinet door starts at least 60\u00b0 open, exposing the front face and pull handle.","success":"Push the door to within 4\u00b0 of the frame, withdraw and let the closed door settle for 0.5 s.","contacts":"A loaded finger on the moving door must reach the closing threshold. The hand must release the cabinet before the hold begins.","scene":"Storage cabinet","hand":3,"group":0,"wide":"physics/cabinet_swing_shut-wide.webp","close":"physics/cabinet_swing_shut-close.webp","asset":"pm_cabinet_40147","motion":true},{"id":"cabinet_open","title":"Open the cabinet door","object":"PartNet-Mobility 40147 \u00b7 hinged door","setup":"The framed door of a 800 mm tall floor-standing cabinet starts closed. Its bar handle sits across from the vertical hinge.","success":"Pull the door through at least 60\u00b0, release it and keep it open for 0.5 s.","contacts":"A loaded finger must be on the moving handle when the door reaches the target. The cabinet must be clear of the hand during the final hold.","scene":"Storage cabinet","hand":3,"group":0,"wide":"physics/cabinet_open-wide.webp","close":"physics/cabinet_open-close.webp","asset":"pm_cabinet_40147","motion":true},{"id":"drawer_open","title":"Pull out the storage drawer","object":"PartNet-Mobility 41083 \u00b7 upper drawer in a 79 \u00d7 53 \u00d7 70 cm floor cabinet","setup":"A shallow drawer sits flush in a 700 mm tall floor-standing cabinet. Its front carries a horizontal bar.","success":"Draw the drawer out at least 200 mm and leave it stationary for 0.5 s.","contacts":"Pull the bar along the slide axis. The final hold starts after the hand releases the cabinet.","scene":"Storage cabinet","hand":3,"group":0,"wide":"physics/drawer_open-wide.webp","close":"physics/drawer_open-close.webp","asset":"pm_cabinet_41083","motion":true},{"id":"cabinet_two_doors","title":"Open both cabinet doors","object":"PartNet-Mobility 41083 \u00b7 paired doors","setup":"Two doors start closed with separate handles and opposite hinges.","success":"Open door 1 to 60\u00b0, switch to door 2 and open it to 60\u00b0. Leave both open for 0.5 s.","contacts":"Contact the moving handle at each opening milestone. Both hinges must settle with the hand clear.","scene":"Storage cabinet","hand":3,"group":5,"wide":"physics/cabinet_two_doors-wide.webp","close":"physics/cabinet_two_doors-close.webp","asset":"pm_cabinet_41083","motion":true},{"id":"cabinet_open_close","title":"Open, release and close the cabinet","object":"PartNet-Mobility 40147 \u00b7 swing door","setup":"Start at the closed cabinet, pull the door outward, release the handle and approach it again to close.","success":"Open at least 60\u00b0, release above 55.2\u00b0, recontact the handle and close to within 4\u00b0. Release for 0.5 s.","contacts":"Separate handle contacts and a hands-free final state distinguish the stages.","scene":"Storage cabinet","hand":3,"group":5,"wide":"physics/cabinet_open_close-wide.webp","close":"physics/cabinet_open_close-close.webp","asset":"pm_cabinet_40147","motion":true},{"id":"drawer_retrieve","title":"Retrieve a brick from the drawer","object":"PartNet 41083 drawer \u00b7 USDCraft 2 \u00d7 4 brick","setup":"A loose 32 mm studded brick rests in the closed upper drawer. The hand must expose it before reaching over the drawer lip.","success":"Open the drawer 200 mm, grasp the brick and hold it 40 mm above its initial height for 0.5 s. Keep the drawer at least 100 mm open.","contacts":"First load the drawer handle, then support the brick with the thumb and another digit, clear of the drawer and palm.","scene":"Storage cabinet","hand":3,"group":5,"wide":"physics/drawer_retrieve-wide.webp","close":"physics/drawer_retrieve-close.webp","asset":"pm_cabinet_41083","motion":true},{"id":"tongs_lift_squeeze","title":"Lift and squeeze the kitchen tongs","object":"USDCraft \u00b7 183 mm sprung tongs","setup":"The two linked tong arms lie on the kitchen counter with the jaws open.","success":"Raise the tool 80 mm with its hinge near rest, squeeze through at least 95% of its 20\u00b0 travel and hold for 0.5 s.","contacts":"The thumb and another digit carry the utensil. A finger loads the moving arm and the lowest part clears its starting height by 30 mm.","scene":"Kitchen counter","hand":3,"group":5,"wide":"physics/tongs_lift_squeeze-wide.webp","close":"physics/tongs_lift_squeeze-close.webp","asset":"nv_tongs"},{"id":"sprayer_lift_trigger","title":"Lift the bottle and pull its trigger","object":"USDCraft \u00b7 270 mm spray bottle","setup":"The bottle stands upright with its spring-loaded trigger at rest.","success":"Lift the bottle 80 mm before pulling the trigger through at least 95% of its 25\u00b0 stroke. Hold for 0.5 s.","contacts":"The thumb and another digit support the free bottle while a finger loads the moving trigger.","scene":"Laundry station","hand":3,"group":5,"wide":"physics/sprayer_lift_trigger-wide.webp","close":"physics/sprayer_lift_trigger-close.webp","asset":"nv_spray_bottle"},{"id":"pliers_lift_squeeze","title":"Lift and close the pliers","object":"USDCraft \u00b7 sprung needle-nose pliers","setup":"The pliers lie open on the repair bench with a return spring at the pivot.","success":"Lift the open pliers 80 mm, then close at least 95% of the travel and hold against the spring for 0.5 s.","contacts":"Support the free tool with the thumb and another digit while a finger loads the moving handle.","scene":"Maintenance bench","hand":3,"group":5,"wide":"physics/pliers_lift_squeeze-wide.webp","close":"physics/pliers_lift_squeeze-close.webp","asset":"nv_pliers"},{"id":"can_on_shelf","title":"Stock the can on the pantry shelf","object":"YCB 005 \u00b7 tomato soup can / low shelf","setup":"An upright soup can starts in front of a raised shelf with a backstop.","success":"Lift 30 mm and leave the entire can on the shelf within 10\u00b0 of upright for 0.5 s.","contacts":"The thumb and another digit lift the can. After release the shelf deck alone must support it.","scene":"Kitchen counter","hand":3,"group":4,"wide":"physics/can_on_shelf-wide.webp","close":"physics/can_on_shelf-close.webp","asset":"ycb_tomato_soup_can"},{"id":"banana_on_plate","title":"Place the banana on the plate","object":"YCB 011 banana / YCB 029 plate","setup":"The curved banana lies in front of a round dinner plate on the kitchen counter.","success":"Lift 30 mm, lower the banana inside the plate perimeter and release it for 0.5 s.","contacts":"The thumb and a second digit carry the fruit. The plate alone supports its final pose.","scene":"Kitchen counter","hand":3,"group":4,"wide":"physics/banana_on_plate-wide.webp","close":"physics/banana_on_plate-close.webp","asset":"ycb_banana"},{"id":"marker_into_case","title":"Put the marker away","object":"YCB marker \u00b7 121 mm / USDCraft clamshell case","setup":"The loose marker starts in front of an open pencil case on the office desk. The real case lid is held at 111\u00b0.","success":"Lift the marker 30 mm, align it within 12\u00b0 of the case axis, and release it inside the base for half a second.","contacts":"The thumb and another digit must lift the marker clear of its support. At the finish the case carries the full marker and the hand is clear.","scene":"Office desk","hand":3,"group":4,"wide":"physics/marker_into_case-wide.webp","close":"physics/marker_into_case-close.webp","asset":"ycb_large_marker","before":"motion/marker_into_case-before.webp","after":"motion/marker_into_case-after.webp","pins":[["Marker",[40.87,68.86]],["Open case",[55.57,56.3]]]},{"id":"spoon_on_board","title":"Set the spoon on the cutting board","object":"Beech spoon \u00b7 299 mm / grooved wooden board","setup":"A loose wooden cooking spoon lies in front of a cutting board on the kitchen counter. A bowl and spice jar flank the board.","success":"Pick up the spoon by the handle and leave its entire footprint on the 450 \u00d7 300 mm cutting board.","contacts":"The fingers lift the handle at least 30 mm. The board must carry the released, settled utensil for half a second.","scene":"Kitchen counter","hand":3,"group":4,"wide":"physics/spoon_on_board-wide.webp","close":"physics/spoon_on_board-close.webp","asset":"ds_R071_01","before":"motion/spoon_on_board-before.webp","after":"motion/spoon_on_board-after.webp","pins":[["Spoon",[43.9,69.52]],["Board",[51.34,48.47]]]},{"id":"driver_in_cradle","title":"Return the screwdriver to its cradle","object":"6 mm slotted screwdriver \u00b7 280 mm / tool channel","setup":"The slotted screwdriver lies across the repair bench in front of its storage channel.","success":"Lift by the handle, align the shaft within 12\u00b0 of the channel, and return the whole tool to the bed.","contacts":"Keep finger contacts on the handle during acquisition. The tool must rest on the channel bed with the hand clear for half a second.","scene":"Maintenance bench","hand":3,"group":4,"wide":"physics/driver_in_cradle-wide.webp","close":"physics/driver_in_cradle-close.webp","asset":"ds_R264_02","before":"motion/driver_in_cradle-before.webp","after":"motion/driver_in_cradle-after.webp","pins":[["Screwdriver",[42.35,65.61]],["Cradle",[53.45,52.1]]]},{"id":"brick_in_parts_bin","title":"Sort the brick into the blue bin","object":"32 mm studded brick / two sorting bins","setup":"A loose 2 \u00d7 4 brick sits in front of two open parts bins. The blue bin is the destination and the ochre bin is a distractor.","success":"Pinch and lift the brick 30 mm, transfer it into the blue bin, release it and let it settle.","contacts":"The thumb and a second digit must lift the part. Only contact with the blue bin bed qualifies during the final half-second.","scene":"Assembly bench","hand":3,"group":4,"wide":"physics/brick_in_parts_bin-wide.webp","close":"physics/brick_in_parts_bin-close.webp","asset":"ds_R200_01","before":"motion/brick_in_parts_bin-before.webp","after":"motion/brick_in_parts_bin-after.webp","pins":[["Brick",[39.12,72.83]],["Blue bin",[56.93,57.24]]]},{"id":"ball_turn","title":"Free ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"A free sphere settles into the upturned hand under gravity. A surface mark makes rotation visible.","success":"Accumulate a full positive revolution about the wrist Z axis. Reverse motion subtracts from the angle.","contacts":"Keep the ball on loaded fingers throughout. Palm or table support, a loss of contact, or more than 40 mm of ball drift ends the trial.","scene":"Hand function lab","hand":4,"group":3,"wide":"physics/ball_turn-wide.webp","close":"physics/ball_turn-close.webp","asset":"procedural"},{"id":"bead_pinch","title":"Bead pinch","object":"12 mm bead \u00b7 1.5 g","setup":"The small bead rests loose on the assembly bench and can roll away during fingertip placement.","success":"Lift the bead at least 60 mm with two opposing distal contacts.","contacts":"Only terminal finger links may carry the object. The thumb and at least one other tip must contact opposite sides.","scene":"Assembly bench","hand":2,"group":1,"wide":"physics/bead_pinch-wide.webp","close":"physics/bead_pinch-close.webp","asset":"procedural"},{"id":"coin_pinch","title":"Coin pinch","object":"24 mm coin \u00b7 2.4 mm thick","setup":"The coin lies flat on the desk. Its thin rim leaves little clearance for a fingertip.","success":"Lift the coin 60 mm from its initial height and keep it clear of the desk.","contacts":"The thumb and another fingertip must oppose each other. Palm and proximal finger support invalidate the grasp.","scene":"Office desk","hand":2,"group":1,"wide":"physics/coin_pinch-wide.webp","close":"physics/coin_pinch-close.webp","asset":"procedural"},{"id":"badge_lateral","title":"Badge lateral pinch","object":"86 \u00d7 54 \u00d7 2 mm badge","setup":"A vertical card holder leaves the two large faces of the badge exposed.","success":"Extract the badge and lift it at least 60 mm.","contacts":"Press the thumb tip against one face and the side of the index finger against the other.","scene":"Office desk","hand":2,"group":1,"wide":"physics/badge_lateral-wide.webp","close":"physics/badge_lateral-close.webp","asset":"procedural"},{"id":"key_lateral","title":"Key lateral pinch","object":"60 mm key \u00b7 open bow","setup":"A shallow slot holds the metal key upright and exposes its bow above the holder.","success":"Grip the exposed bow and raise the key 60 mm.","contacts":"The thumb tip and a lateral index link must load opposite faces of the bow. Gripping the shaft does not qualify.","scene":"Office desk","hand":2,"group":1,"wide":"physics/key_lateral-wide.webp","close":"physics/key_lateral-close.webp","asset":"procedural"},{"id":"card_slide_pick","title":"Slide and pick up a card","object":"86 \u00d7 54 \u00d7 3 mm card","setup":"A flat card starts inboard of the office desk edge, with its underside blocked.","success":"Slide one edge at least 5 mm beyond the lip, then pinch and lift the card 60 mm.","contacts":"Use a single finger while sliding. Palm contact, two-finger contact or leaving the table before reaching the edge ends the trial.","scene":"Office desk","hand":2,"group":2,"wide":"physics/card_slide_pick-wide.webp","close":"physics/card_slide_pick-close.webp","asset":"procedural"},{"id":"case_pivot","title":"Table-supported pivot","object":"88 \u00d7 56 \u00d7 18 mm case","setup":"A marked edge on a loose rectangular case identifies the table fulcrum.","success":"Tilt the case to 60\u00b0 within 8\u00b0, with the marked edge bearing on the desk.","contacts":"Maintain table contact and keep the pivot edge within 12 mm of its initial position. A finger must still contact the case at the target.","scene":"Office desk","hand":2,"group":2,"wide":"physics/case_pivot-wide.webp","close":"physics/case_pivot-close.webp","asset":"procedural"},{"id":"dial_limited","title":"Set a limited-angle dial","object":"40 mm dial \u00b7 120\u00b0 travel","setup":"A pointer moves over a graduated fixed base between physical end stops.","success":"Reach the seeded 40\u2013105\u00b0 setting within 5\u00b0, release and let the dial settle below 0.1 rad/s.","contacts":"Turn the rotor with finger contact. The hand must clear the fixture during the final hold.","scene":"Maintenance bench","hand":2,"group":0,"wide":"physics/dial_limited-wide.webp","close":"physics/dial_limited-close.webp","asset":"procedural"},{"id":"dial_regrasp","title":"Turn a dial by regrasping","object":"40 mm dial \u00b7 0.035 N\u00b7m","setup":"The fixed-axis dial has a full circular scale and no spring return.","success":"Complete 360\u00b0 and release at rest. Two separate grips must each deliver at least 20\u00b0 of travel.","contacts":"The thumb and another finger grip opposite sides. Fully release the rotor between those two grips.","scene":"Maintenance bench","hand":2,"group":0,"wide":"physics/dial_regrasp-wide.webp","close":"physics/dial_regrasp-close.webp","asset":"procedural"},{"id":"tripod_ball","title":"Tripod sphere grasp","object":"46 mm sphere \u00b7 35 g","setup":"A marked round object offers distinct contact positions around its circumference.","success":"Raise the ball at least 60 mm in a three-point precision grasp.","contacts":"The thumb, index and middle fingertips must carry the load at separated locations with the thumb opposing the other two.","scene":"Hand function lab","hand":3,"group":1,"wide":"physics/tripod_ball-wide.webp","close":"physics/tripod_ball-close.webp","asset":"procedural"},{"id":"tripod_pen","title":"Tripod pen grasp","object":"YCB large marker \u00b7 121 \u00d7 19 mm","setup":"The marker lies horizontally on the office desk. Its narrow barrel tests the distribution of contact around a small cross-section.","success":"Lift the marker 60 mm using a tripod grasp.","contacts":"The thumb, index and middle fingertips must be separated around the barrel. Three contacts in a line along its length do not qualify.","scene":"Office desk","hand":3,"group":1,"wide":"physics/tripod_pen-wide.webp","close":"physics/tripod_pen-close.webp","asset":"ycb_large_marker"},{"id":"block_reorient","title":"Unsupported block reorientation","object":"60 \u00d7 40 \u00d7 30 mm block","setup":"Pick up a marked asymmetric block at the assembly bench. The wrist locks after acquisition.","success":"Rotate the block to a 45\u00b0 target in the wrist frame, within 10\u00b0 of the target quaternion.","contacts":"Keep loaded finger support throughout the in-hand phase. Palm, table or excessive drift ends the trial.","scene":"Assembly bench","hand":3,"group":3,"wide":"physics/block_reorient-wide.webp","close":"physics/block_reorient-close.webp","asset":"procedural"},{"id":"cap_unscrew","title":"Unscrew and remove a cap","object":"36 mm cap \u00b7 4 mm pitch","setup":"A fixed bottle supports a threaded cap. The cap remains the same rigid body through thread runout and removal.","success":"Turn through 360\u00b0 against 0.10 N\u00b7m, rise approximately 4 mm on the thread and lift the freed cap at least another 25 mm.","contacts":"Opposing fingers including the thumb must grasp the cap at runout and hold it clear of external support at the finish.","scene":"Kitchen counter","hand":3,"group":0,"wide":"physics/cap_unscrew-wide.webp","close":"physics/cap_unscrew-close.webp","asset":"procedural"},{"id":"pen_fingertip_turn","title":"Fingertip pen rotation","object":"YCB large marker \u00b7 15.8 g","setup":"Acquire the same marker used for tripod grasping, lift it and turn it end over end with the wrist locked.","success":"Redirect the marked end of the long axis by 90\u00b0 to within 10\u00b0 of its target.","contacts":"Support the pen on distal links only, including the thumb and another finger. Rolling around the shaft cannot reach the target direction.","scene":"Office desk","hand":3,"group":3,"wide":"physics/pen_fingertip_turn-wide.webp","close":"physics/pen_fingertip_turn-close.webp","asset":"ycb_large_marker"},{"id":"sphere_fine_turn","title":"Fine sphere rotation","object":"46 mm marked sphere","setup":"Lift the marked sphere from the hand lab table before making a small signed adjustment.","success":"Reach a seeded +20\u00b0 or \u221220\u00b0 target within 5\u00b0 of the full target orientation.","contacts":"The thumb tip and another tip oppose each other throughout rotation. The wrist locks and the ball stays off the palm and table.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/sphere_fine_turn-wide.webp","close":"physics/sphere_fine_turn-close.webp","asset":"procedural"},{"id":"cube_face","title":"Cube face reorientation","object":"YCB cube \u00b7 59 mm \u00b7 94 g","setup":"A colored cube lies on the assembly bench. Once it is held aloft, the wrist locks.","success":"Bring the initial local +X face to the initial +Z direction within 10\u00b0. Rotation about the target face normal is allowed.","contacts":"Sustain finger support throughout the face change. Palm support, external contact or excessive drift ends the trial.","scene":"Assembly bench","hand":4,"group":3,"wide":"physics/cube_face-wide.webp","close":"physics/cube_face-close.webp","asset":"ycb_rubiks_cube"},{"id":"switch_grasp","title":"Switch the supporting fingers","object":"46 mm free sphere","setup":"Pick up the sphere with thumb and index finger, then change which fingers bear the load.","success":"Finish with the thumb and middle or ring finger holding the ball while the index is clear.","contacts":"Keep at least one finger loaded throughout the transition, with no palm or external support.","scene":"Hand function lab","hand":4,"group":3,"wide":"physics/switch_grasp-wide.webp","close":"physics/switch_grasp-close.webp","asset":"procedural"},{"id":"spring_knob","title":"Continuous spring-knob turn","object":"50 mm knob \u00b7 torsion spring","setup":"The hexagonal knob winds a torsion spring of 0.045 N\u00b7m/rad against an additional 0.015 N\u00b7m of friction.","success":"Complete one effective positive revolution and hold it against the spring. Backtracking more than 8\u00b0 ends the trial.","contacts":"Beyond the initial 3\u00b0, the thumb and another finger must load opposite sides at every physics step. Releasing under load ends the trial.","scene":"Maintenance bench","hand":4,"group":0,"wide":"physics/spring_knob-wide.webp","close":"physics/spring_knob-close.webp","asset":"procedural"},{"id":"driver_reorient","title":"Screwdriver repositioning","object":"Phillips No. 2 \u00b7 240 mm \u00b7 112.7 g","setup":"A long screwdriver lies on the maintenance bench. Its heavy grip and slim shaft define distinct contact regions.","success":"Pick the tool up by its handle, then redirect the shaft through 60\u00b0 within a 10\u00b0 tolerance.","contacts":"The fingers stay on the handle during in-hand motion. Contact with the shaft, bench or palm ends the trial.","scene":"Maintenance bench","hand":4,"group":3,"wide":"physics/driver_reorient-wide.webp","close":"physics/driver_reorient-close.webp","asset":"ds_R264_01"},{"id":"brick_pinch","title":"Small brick pinch","object":"32 \u00d7 16 \u00d7 10 mm brick","setup":"A narrow studded brick rests on the assembly bench.","success":"Lift the brick at least 60 mm and hold.","contacts":"Load opposing faces using the distal links of at least two distinct fingers.","scene":"Assembly bench","hand":3,"group":1,"wide":"physics/brick_pinch-wide.webp","close":"physics/brick_pinch-close.webp","asset":"ds_R200_01"},{"id":"brick_tripod","title":"Three-finger brick lift","object":"62 \u00d7 30 \u00d7 9 mm brick","setup":"A wider studded block provides room for a third load-bearing fingertip.","success":"Raise the brick at least 60 mm.","contacts":"At least three distal finger contacts are required, with two fingers on opposite faces.","scene":"Assembly bench","hand":3,"group":1,"wide":"physics/brick_tripod-wide.webp","close":"physics/brick_tripod-close.webp","asset":"ds_R200_02"},{"id":"tile_edge","title":"Edge-assisted tile pickup","object":"4 mm flat tile","setup":"A thin tile sits close to the working edge of the assembly table.","success":"Push it at least 5 mm over the edge while supported, then lift it 60 mm.","contacts":"Finger contact must establish the overhang. Grasp opposing faces with distal links during the lift.","scene":"Assembly bench","hand":3,"group":2,"wide":"physics/tile_edge-wide.webp","close":"physics/tile_edge-close.webp","asset":"ds_R200_03"},{"id":"eraser_side","title":"Grasp an eraser by its sides","object":"120 \u00d7 60 \u00d7 40 mm eraser","setup":"The thick rectangular eraser has long, accessible parallel side faces.","success":"Raise the eraser 60 mm while holding its two long sides.","contacts":"Use opposing distal contacts on the long side faces with no palm or bench support.","scene":"Office desk","hand":3,"group":1,"wide":"physics/eraser_side-wide.webp","close":"physics/eraser_side-close.webp","asset":"ds_R375_01"},{"id":"card_edge","title":"Edge-assisted card pickup","object":"86 \u00d7 54 \u00d7 3 mm card","setup":"A flat card lies near a desk lip and can be pushed into an overhang.","success":"Push the card at least 5 mm over the edge, then grasp and lift it 60 mm.","contacts":"The card needs finger and table contact during the edge phase and opposing distal contacts during the lift.","scene":"Office desk","hand":3,"group":2,"wide":"physics/card_edge-wide.webp","close":"physics/card_edge-close.webp","asset":"procedural"},{"id":"stapler_press","title":"Press a stapler","object":"Spring-loaded desk stapler","setup":"The stapler rests freely on the desk. Pushing off-center can slide or tilt the base.","success":"Press the upper lever through approximately 95% of its target travel while the base stays stable.","contacts":"Keep a finger loaded on the upper lever during the hold.","scene":"Office desk","hand":3,"group":0,"wide":"physics/stapler_press-wide.webp","close":"physics/stapler_press-close.webp","asset":"nv_stapler"},{"id":"mug_handle","title":"Lift a mug by the handle","object":"386 g handled mug","setup":"The mug starts upright on a kitchen counter, with its offset handle accessible.","success":"Raise the mug by 60 mm with all hand contacts in the handle region.","contacts":"Use at least two distal links on the handle and keep all fingers off the main vessel.","scene":"Kitchen counter","hand":3,"group":1,"wide":"physics/mug_handle-wide.webp","close":"physics/mug_handle-close.webp","asset":"ds_R085_01"},{"id":"bowl_rim","title":"Lift a bowl by the rim","object":"150 mm bowl \u00b7 455 g","setup":"The open, empty bowl rests on the kitchen counter. Its wide rim permits several approach angles.","success":"Lift the bowl 60 mm while keeping it within 15\u00b0 of upright.","contacts":"Load the upper rim with at least two distal links and maintain clearance from surrounding objects.","scene":"Kitchen counter","hand":3,"group":1,"wide":"physics/bowl_rim-wide.webp","close":"physics/bowl_rim-close.webp","asset":"ds_R081_01"},{"id":"lid_open","title":"Open a hinged lid","object":"Hinged food container","setup":"The container base is free to move and the lid pivots about its hinge.","success":"Reach approximately 95% of the target lid travel, then release and let it settle with the base stable.","contacts":"Use finger contact on the lid and release the mechanism at the finish.","scene":"Kitchen counter","hand":3,"group":0,"wide":"physics/lid_open-wide.webp","close":"physics/lid_open-close.webp","asset":"nv_food_container"},{"id":"cap_fixed","title":"Turn a fixed-axis cap","object":"30 mm cap \u00b7 0.10 N\u00b7m","setup":"The cap rotates on a fixed bottle without axial travel.","success":"Turn the cap through 360\u00b0 of effective rotation, release and settle below 0.1 rad/s.","contacts":"Use finger contact to drive the cap and clear the fixture during the hold.","scene":"Kitchen counter","hand":3,"group":0,"wide":"physics/cap_fixed-wide.webp","close":"physics/cap_fixed-close.webp","asset":"procedural"},{"id":"cap_thread","title":"Turn a threaded cap","object":"30 mm cap \u00b7 3 mm pitch","setup":"A constrained cap climbs a helical path as the hand turns it.","success":"Turn through 360\u00b0 with at least 2.7 mm of measured rise, then release and settle.","contacts":"The rotation and axial travel must both be achieved on the mechanism.","scene":"Kitchen counter","hand":3,"group":0,"wide":"physics/cap_thread-wide.webp","close":"physics/cap_thread-close.webp","asset":"procedural"},{"id":"knob_turn","title":"Turn a resisted knob","object":"40 mm hex knob \u00b7 0.5 N\u00b7m","setup":"The knob is mounted vertically on a fixed workbench post.","success":"Turn through 90\u00b0 against resistance, release and settle below 0.1 rad/s.","contacts":"Fingers drive the rotor and the hand clears the fixture at the finish.","scene":"Maintenance bench","hand":3,"group":0,"wide":"physics/knob_turn-wide.webp","close":"physics/knob_turn-close.webp","asset":"procedural"},{"id":"valve_turn","title":"Turn a lever valve","object":"Ball valve \u00b7 1.0 N\u00b7m","setup":"The fixed valve body carries a long lever that gives the hand a larger moment arm.","success":"Reach about 95% of a quarter turn, release and let the valve settle.","contacts":"Fingers can push or grasp the lever.","scene":"Maintenance bench","hand":3,"group":0,"wide":"physics/valve_turn-wide.webp","close":"physics/valve_turn-close.webp","asset":"nv_ball_valve"},{"id":"ball_quarter","title":"Quarter-turn ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"The ball starts supported by bent fingers above the hand lab table.","success":"Accumulate +90\u00b0 of signed rotation about the wrist Z axis.","contacts":"Keep finger support without palm or external contact and remain within 40 mm of the starting ball position.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/ball_quarter-wide.webp","close":"physics/ball_quarter-close.webp","asset":"procedural"},{"id":"ball_reverse","title":"Reverse ball rotation","object":"64 mm sphere \u00b7 50 g","setup":"The ball starts held under gravity with the wrist fixed.","success":"Accumulate \u2212360\u00b0 about the wrist Z axis. Forward motion offsets progress.","contacts":"Keep the ball on the fingers, off the palm and table, and within the allowed drift envelope.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/ball_reverse-wide.webp","close":"physics/ball_reverse-close.webp","asset":"procedural"},{"id":"ball_regrasp","title":"Relocate the index contact","object":"64 mm sphere \u00b7 50 g","setup":"The index begins at a known point on a sphere already held by the hand.","success":"Release the index for at least 60 ms and bring it back to a surface point at least 8 mm from its original location.","contacts":"Another finger must sustain the ball through the release. Finish with at least two fingers loaded.","scene":"Hand function lab","hand":3,"group":3,"wide":"physics/ball_regrasp-wide.webp","close":"physics/ball_regrasp-close.webp","asset":"procedural"},{"id":"cloth_corner","title":"Lift a cloth corner","object":"Cotton handkerchief \u00b7 22.4 g","setup":"A roughly 40 cm square cotton cloth lies flat across the laundry worktop.","success":"Raise the selected corner at least 70 mm while the diagonally opposite corner remains at the work surface.","contacts":"Use a distal contact within 35 mm of the designated corner and retain table contact near the opposite one.","scene":"Laundry station","hand":3,"group":1,"wide":"physics/cloth_corner-wide.webp","close":"physics/cloth_corner-close.webp","asset":"ds2_V1101_01"},{"id":"pump_press","title":"Press a dispenser pump","object":"Spring pump \u00b7 12 mm stroke","setup":"A free-standing dispenser sits on a laundry counter and can tip under a misaligned press.","success":"Depress the pump through approximately 95% of the target stroke while the bottle stays upright and in place.","contacts":"Maintain finger contact with the moving pump head.","scene":"Laundry station","hand":3,"group":0,"wide":"physics/pump_press-wide.webp","close":"physics/pump_press-close.webp","asset":"nv_soap_dispenser"}],"groups":[{"label":"Operate mechanisms","example":"cabinet_swing_shut"},{"label":"Grasp and lift","example":"tripod_pen"},{"label":"Use a surface","example":"card_slide_pick"},{"label":"Manipulate in hand","example":"cube_face"},{"label":"Place and sort","example":"marker_into_case"},{"label":"Chain actions","example":"drawer_retrieve"}],"columns":{"2":[["bead_pinch","coin_pinch"],["badge_lateral","key_lateral"],["card_slide_pick"],["case_pivot"],["dial_limited","dial_regrasp"]],"3":[["tripod_ball","tripod_pen"],["block_reorient"],["cap_unscrew"],["pen_fingertip_turn"],["sphere_fine_turn"]],"4":[["ball_turn"],["cube_face"],["switch_grasp"],["spring_knob"],["driver_reorient"]]},"trials":[{"name":"pump-1000","seed":1000,"outcome":"success","samples":[[0.0,0.0,0.0,0,0],[0.02,-0.0,0.0,0,0],[0.04,-0.0,0.0,0,0],[0.06,-0.0,0.0,0,0],[0.08,-0.0,0.0,0,0],[0.1,-0.0,0.0,0,0],[0.12,-0.0,0.0,0,0],[0.14,-0.0,0.0,0,0],[0.16,-0.0,0.0,0,0],[0.18,-0.0,0.0,0,0],[0.2,-0.0,0.0,0,0],[0.22,-0.0,0.0,0,0],[0.24,-0.0,0.0,0,0],[0.26,-0.0,0.0,0,0],[0.28,-0.0,0.0,0,0],[0.3,-0.0,0.0,0,0],[0.32,-0.0,0.0,0,0],[0.34,-0.0,0.0,0,0],[0.36,-0.0,0.0,0,0],[0.38,-0.0,0.0,0,0],[0.4,-0.0,0.0,0,0],[0.42,-0.0,0.0,0,0],[0.44,-0.0,0.0,0,0],[0.46,-0.0,0.0,0,0],[0.48,-0.0,0.0,0,0],[0.5,-0.0,0.0,0,0],[0.52,-0.0,0.0,0,0],[0.54,-0.0,0.0,0,0],[0.56,-0.0,0.0,0,0],[0.58,-0.0,0.0,0,0],[0.6,-0.0,0.0,0,0],[0.62,-0.0,0.0,0,0],[0.64,-0.0,0.0,0,0],[0.66,-0.0,0.0,0,0],[0.68,-0.0,0.0,0,0],[0.7,-0.0,0.0,0,0],[0.72,-0.0,0.0,0,0],[0.74,-0.0,0.0,0,0],[0.76,-0.0,0.0,0,0],[0.78,-0.0,0.0,0,0],[0.8,-0.0,0.0,0,0],[0.82,-0.0,0.0,0,0],[0.84,-0.0,0.0,0,0],[0.86,-0.0,0.0,0,0],[0.88,-0.0,0.0,0,0],[0.9,-0.0,0.0,0,0],[0.92,-0.0,0.0,0,0],[0.94,-0.0,0.0,0,0],[0.96,-0.0,0.0,0,0],[0.98,-0.0,0.0,0,0],[1.0,-0.0,0.0,0,0],[1.02,-0.0,0.0,0,0],[1.04,-0.0,0.0,0,0],[1.06,-0.0,0.0,0,0],[1.08,-0.0,0.0,0,0],[1.1,-0.0,0.0,0,0],[1.12,-0.0,0.0,0,0],[1.14,-0.0,0.0,0,0],[1.16,-0.0,0.0,0,0],[1.18,-0.0,0.0,0,0],[1.2,-0.0,0.0,0,0],[1.22,-0.0,0.0,0,0],[1.24,-0.0,0.0,0,0],[1.26,-0.0,0.0,0,0],[1.28,-0.0,0.0,0,0],[1.3,-0.0,0.0,0,0],[1.32,-0.0,0.0,0,0],[1.34,-0.0,0.0,0,0],[1.36,-0.0,0.0,0,0],[1.38,0.267,0.0,0,1],[1.4,1.351,0.01486,0,1],[1.42,2.195,0.09759,0,1],[1.44,2.654,0.14259,0,1],[1.46,3.463,0.22188,0,1],[1.48,4.203,0.29445,0,1],[1.5,4.968,0.36947,0,1],[1.52,5.523,0.42384,0,1],[1.54,5.907,0.46157,0,1],[1.56,6.933,0.56217,0,1],[1.58,7.676,0.63499,0,1],[1.6,7.806,0.64776,0,1],[1.62,8.517,0.71743,0,1],[1.64,9.155,0.77996,0,1],[1.66,9.266,0.79089,0,1],[1.68,9.589,0.82254,0,1],[1.7,10.095,0.87221,0,1],[1.72,10.237,0.88613,0,1],[1.74,10.353,0.89742,0,1],[1.76,10.687,0.93023,0,1],[1.78,10.865,0.94767,0,1],[1.8,10.889,0.94997,0,1],[1.82,11.077,0.96844,0,1],[1.84,11.254,0.98581,0,1],[1.86,11.277,0.98809,0,1],[1.88,11.349,0.99508,0,1],[1.9,11.471,1.0,1,1],[1.92,11.506,1.0,2,1],[1.94,11.466,1.0,3,1],[1.96,11.466,1.0,4,1],[1.98,11.496,1.0,5,1],[2.0,11.496,1.0,6,1],[2.02,11.496,1.0,7,1],[2.04,11.496,1.0,8,1],[2.06,11.496,1.0,9,1],[2.08,11.496,1.0,10,1],[2.1,11.496,1.0,11,1],[2.12,11.496,1.0,12,1],[2.14,11.496,1.0,13,1],[2.16,11.496,1.0,14,1],[2.18,11.496,1.0,15,1],[2.2,11.496,1.0,16,1],[2.22,11.496,1.0,17,1],[2.24,11.496,1.0,18,1],[2.26,11.496,1.0,19,1],[2.28,11.496,1.0,20,1],[2.3,11.496,1.0,21,1],[2.32,11.496,1.0,22,1],[2.34,11.496,1.0,23,1],[2.36,11.496,1.0,24,1],[2.38,11.496,1.0,25,1]],"early_release":false},{"name":"pump-early-release","seed":1000,"outcome":"timeout","samples":[[0.0,0.0,0.0,0,0],[0.02,-0.0,0.0,0,0],[0.04,-0.0,0.0,0,0],[0.06,-0.0,0.0,0,0],[0.08,-0.0,0.0,0,0],[0.1,-0.0,0.0,0,0],[0.12,-0.0,0.0,0,0],[0.14,-0.0,0.0,0,0],[0.16,-0.0,0.0,0,0],[0.18,-0.0,0.0,0,0],[0.2,-0.0,0.0,0,0],[0.22,-0.0,0.0,0,0],[0.24,-0.0,0.0,0,0],[0.26,-0.0,0.0,0,0],[0.28,-0.0,0.0,0,0],[0.3,-0.0,0.0,0,0],[0.32,-0.0,0.0,0,0],[0.34,-0.0,0.0,0,0],[0.36,-0.0,0.0,0,0],[0.38,-0.0,0.0,0,0],[0.4,-0.0,0.0,0,0],[0.42,-0.0,0.0,0,0],[0.44,-0.0,0.0,0,0],[0.46,-0.0,0.0,0,0],[0.48,-0.0,0.0,0,0],[0.5,-0.0,0.0,0,0],[0.52,-0.0,0.0,0,0],[0.54,-0.0,0.0,0,0],[0.56,-0.0,0.0,0,0],[0.58,-0.0,0.0,0,0],[0.6,-0.0,0.0,0,0],[0.62,-0.0,0.0,0,0],[0.64,-0.0,0.0,0,0],[0.66,-0.0,0.0,0,0],[0.68,-0.0,0.0,0,0],[0.7,-0.0,0.0,0,0],[0.72,-0.0,0.0,0,0],[0.74,-0.0,0.0,0,0],[0.76,-0.0,0.0,0,0],[0.78,-0.0,0.0,0,0],[0.8,-0.0,0.0,0,0],[0.82,-0.0,0.0,0,0],[0.84,-0.0,0.0,0,0],[0.86,-0.0,0.0,0,0],[0.88,-0.0,0.0,0,0],[0.9,-0.0,0.0,0,0],[0.92,-0.0,0.0,0,0],[0.94,-0.0,0.0,0,0],[0.96,-0.0,0.0,0,0],[0.98,-0.0,0.0,0,0],[1.0,-0.0,0.0,0,0],[1.02,-0.0,0.0,0,0],[1.04,-0.0,0.0,0,0],[1.06,-0.0,0.0,0,0],[1.08,-0.0,0.0,0,0],[1.1,-0.0,0.0,0,0],[1.12,-0.0,0.0,0,0],[1.14,-0.0,0.0,0,0],[1.16,-0.0,0.0,0,0],[1.18,-0.0,0.0,0,0],[1.2,-0.0,0.0,0,0],[1.22,-0.0,0.0,0,0],[1.24,-0.0,0.0,0,0],[1.26,-0.0,0.0,0,0],[1.28,-0.0,0.0,0,0],[1.3,-0.0,0.0,0,0],[1.32,-0.0,0.0,0,0],[1.34,-0.0,0.0,0,0],[1.36,-0.0,0.0,0,0],[1.38,0.267,0.0,0,1],[1.4,1.351,0.01486,0,1],[1.42,2.195,0.09759,0,1],[1.44,2.654,0.14259,0,1],[1.46,3.463,0.22188,0,1],[1.48,4.203,0.29445,0,1],[1.5,4.968,0.36947,0,1],[1.52,5.523,0.42384,0,1],[1.54,5.907,0.46157,0,1],[1.56,6.933,0.56217,0,1],[1.58,7.676,0.63499,0,1],[1.6,7.806,0.64776,0,1],[1.62,8.517,0.71743,0,1],[1.64,9.155,0.77996,0,1],[1.66,9.266,0.79089,0,1],[1.68,9.589,0.82254,0,1],[1.7,10.095,0.87221,0,1],[1.72,10.237,0.88613,0,1],[1.74,10.353,0.89742,0,1],[1.76,10.687,0.93023,0,1],[1.78,10.865,0.94767,0,1],[1.8,10.889,0.94997,0,1],[1.82,11.077,0.96844,0,1],[1.84,11.254,0.98581,0,1],[1.86,11.277,0.98809,0,1],[1.88,11.349,0.99508,0,1],[1.9,11.471,1.0,1,1],[1.92,11.506,1.0,2,1],[1.94,11.466,1.0,3,1],[1.96,11.466,1.0,4,1],[1.98,11.496,1.0,5,1],[2.0,11.496,1.0,6,1],[2.02,11.496,1.0,7,1],[2.04,11.496,1.0,8,1],[2.06,11.496,1.0,9,1],[2.08,11.496,1.0,10,1],[2.1,11.496,1.0,11,1],[2.12,11.496,1.0,12,1],[2.14,11.496,1.0,13,1],[2.16,11.496,1.0,14,1],[2.18,11.496,1.0,15,1],[2.2,8.808,0.74593,0,1],[2.22,5.936,0.46442,0,1],[2.24,5.572,0.42871,0,1],[2.26,4.011,0.27566,0,1],[2.28,1.949,0.07342,0,0],[2.3,1.05,0.0,0,0],[2.32,0.753,0.0,0,0],[2.34,0.663,0.0,0,0],[2.36,0.634,0.0,0,0],[2.38,0.624,0.0,0,0],[2.4,0.622,0.0,0,0],[2.42,0.621,0.0,0,0],[2.44,0.62,0.0,0,0],[2.46,0.62,0.0,0,0],[2.48,0.62,0.0,0,0],[2.5,0.62,0.0,0,0],[2.52,0.62,0.0,0,0],[2.54,0.62,0.0,0,0],[2.56,0.62,0.0,0,0],[2.58,0.62,0.0,0,0],[2.6,0.62,0.0,0,0],[2.62,0.62,0.0,0,0],[2.64,0.62,0.0,0,0],[2.66,0.62,0.0,0,0],[2.68,0.62,0.0,0,0],[2.7,0.62,0.0,0,0],[2.72,0.62,0.0,0,0],[2.74,0.62,0.0,0,0],[2.76,0.62,0.0,0,0],[2.78,0.62,0.0,0,0],[2.8,0.62,0.0,0,0],[2.82,0.62,0.0,0,0],[2.84,0.62,0.0,0,0],[2.86,0.62,0.0,0,0],[2.88,0.62,0.0,0,0],[2.9,0.62,0.0,0,0],[2.92,0.62,0.0,0,0],[2.94,0.62,0.0,0,0],[2.96,0.62,0.0,0,0],[2.98,0.62,0.0,0,0],[3.0,0.62,0.0,0,0],[3.02,0.62,0.0,0,0],[3.04,0.62,0.0,0,0],[3.06,0.62,0.0,0,0],[3.08,0.62,0.0,0,0],[3.1,0.62,0.0,0,0],[3.12,0.62,0.0,0,0],[3.14,0.62,0.0,0,0],[3.16,0.62,0.0,0,0],[3.18,0.62,0.0,0,0],[3.2,0.62,0.0,0,0],[3.22,0.62,0.0,0,0],[3.24,0.62,0.0,0,0],[3.26,0.62,0.0,0,0],[3.28,0.62,0.0,0,0],[3.3,0.62,0.0,0,0],[3.32,0.62,0.0,0,0],[3.34,0.62,0.0,0,0],[3.36,0.62,0.0,0,0],[3.38,0.62,0.0,0,0],[3.4,0.62,0.0,0,0],[3.42,0.62,0.0,0,0],[3.44,0.62,0.0,0,0],[3.46,0.62,0.0,0,0],[3.48,0.62,0.0,0,0],[3.5,0.62,0.0,0,0],[3.52,0.62,0.0,0,0],[3.54,0.62,0.0,0,0],[3.56,0.62,0.0,0,0],[3.58,0.62,0.0,0,0],[3.6,0.62,0.0,0,0],[3.62,0.62,0.0,0,0],[3.64,0.62,0.0,0,0],[3.66,0.62,0.0,0,0],[3.68,0.62,0.0,0,0],[3.7,0.62,0.0,0,0],[3.72,0.62,0.0,0,0],[3.74,0.62,0.0,0,0],[3.76,0.62,0.0,0,0],[3.78,0.62,0.0,0,0],[3.8,0.62,0.0,0,0],[3.82,0.62,0.0,0,0],[3.84,0.62,0.0,0,0],[3.86,0.62,0.0,0,0],[3.88,0.62,0.0,0,0],[3.9,0.62,0.0,0,0],[3.92,0.62,0.0,0,0],[3.94,0.62,0.0,0,0],[3.96,0.62,0.0,0,0],[3.98,0.62,0.0,0,0],[4.0,0.62,0.0,0,0],[4.02,0.62,0.0,0,0],[4.04,0.62,0.0,0,0],[4.06,0.62,0.0,0,0],[4.08,0.62,0.0,0,0],[4.1,0.62,0.0,0,0],[4.12,0.62,0.0,0,0],[4.14,0.62,0.0,0,0],[4.16,0.62,0.0,0,0],[4.18,0.62,0.0,0,0],[4.2,0.62,0.0,0,0],[4.22,0.62,0.0,0,0],[4.24,0.62,0.0,0,0],[4.26,0.62,0.0,0,0],[4.28,0.62,0.0,0,0],[4.3,0.62,0.0,0,0],[4.32,0.62,0.0,0,0],[4.34,0.62,0.0,0,0],[4.36,0.62,0.0,0,0],[4.38,0.62,0.0,0,0],[4.4,0.62,0.0,0,0],[4.42,0.62,0.0,0,0],[4.44,0.62,0.0,0,0],[4.46,0.62,0.0,0,0],[4.48,0.62,0.0,0,0],[4.5,0.62,0.0,0,0],[4.52,0.62,0.0,0,0],[4.54,0.62,0.0,0,0],[4.56,0.62,0.0,0,0],[4.58,0.62,0.0,0,0],[4.6,0.62,0.0,0,0],[4.62,0.62,0.0,0,0],[4.64,0.62,0.0,0,0],[4.66,0.62,0.0,0,0],[4.68,0.62,0.0,0,0],[4.7,0.62,0.0,0,0],[4.72,0.62,0.0,0,0],[4.74,0.62,0.0,0,0],[4.76,0.62,0.0,0,0],[4.78,0.62,0.0,0,0],[4.8,0.62,0.0,0,0],[4.82,0.62,0.0,0,0],[4.84,0.62,0.0,0,0],[4.86,0.62,0.0,0,0],[4.88,0.62,0.0,0,0],[4.9,0.62,0.0,0,0],[4.92,0.62,0.0,0,0],[4.94,0.62,0.0,0,0],[4.96,0.62,0.0,0,0],[4.98,0.62,0.0,0,0],[5.0,0.62,0.0,0,0],[5.02,0.62,0.0,0,0],[5.04,0.62,0.0,0,0],[5.06,0.62,0.0,0,0],[5.08,0.62,0.0,0,0],[5.1,0.62,0.0,0,0],[5.12,0.62,0.0,0,0],[5.14,0.62,0.0,0,0],[5.16,0.62,0.0,0,0],[5.18,0.62,0.0,0,0],[5.2,0.62,0.0,0,0],[5.22,0.62,0.0,0,0],[5.24,0.62,0.0,0,0],[5.26,0.62,0.0,0,0],[5.28,0.62,0.0,0,0],[5.3,0.62,0.0,0,0],[5.32,0.62,0.0,0,0],[5.34,0.62,0.0,0,0],[5.36,0.62,0.0,0,0],[5.38,0.62,0.0,0,0],[5.4,0.62,0.0,0,0],[5.42,0.62,0.0,0,0],[5.44,0.62,0.0,0,0],[5.46,0.62,0.0,0,0],[5.48,0.62,0.0,0,0],[5.5,0.62,0.0,0,0],[5.52,0.62,0.0,0,0],[5.54,0.62,0.0,0,0],[5.56,0.62,0.0,0,0],[5.58,0.62,0.0,0,0],[5.6,0.62,0.0,0,0],[5.62,0.62,0.0,0,0],[5.64,0.62,0.0,0,0],[5.66,0.62,0.0,0,0],[5.68,0.62,0.0,0,0],[5.7,0.62,0.0,0,0],[5.72,0.62,0.0,0,0],[5.74,0.62,0.0,0,0],[5.76,0.62,0.0,0,0],[5.78,0.62,0.0,0,0],[5.8,0.62,0.0,0,0],[5.82,0.62,0.0,0,0],[5.84,0.62,0.0,0,0],[5.86,0.62,0.0,0,0],[5.88,0.62,0.0,0,0],[5.9,0.62,0.0,0,0],[5.92,0.62,0.0,0,0],[5.94,0.62,0.0,0,0],[5.96,0.62,0.0,0,0],[5.98,0.62,0.0,0,0],[6.0,0.62,0.0,0,0],[6.02,0.62,0.0,0,0],[6.04,0.62,0.0,0,0],[6.06,0.62,0.0,0,0],[6.08,0.62,0.0,0,0],[6.1,0.62,0.0,0,0],[6.12,0.62,0.0,0,0],[6.14,0.62,0.0,0,0],[6.16,0.62,0.0,0,0],[6.18,0.62,0.0,0,0],[6.2,0.62,0.0,0,0],[6.22,0.62,0.0,0,0],[6.24,0.62,0.0,0,0],[6.26,0.62,0.0,0,0],[6.28,0.62,0.0,0,0],[6.3,0.62,0.0,0,0],[6.32,0.62,0.0,0,0],[6.34,0.62,0.0,0,0],[6.36,0.62,0.0,0,0],[6.38,0.62,0.0,0,0],[6.4,0.62,0.0,0,0],[6.42,0.62,0.0,0,0],[6.44,0.62,0.0,0,0],[6.46,0.62,0.0,0,0],[6.48,0.62,0.0,0,0],[6.5,0.62,0.0,0,0],[6.52,0.62,0.0,0,0],[6.54,0.62,0.0,0,0],[6.56,0.62,0.0,0,0],[6.58,0.62,0.0,0,0],[6.6,0.62,0.0,0,0],[6.62,0.62,0.0,0,0],[6.64,0.62,0.0,0,0],[6.66,0.62,0.0,0,0],[6.68,0.62,0.0,0,0],[6.7,0.62,0.0,0,0],[6.72,0.62,0.0,0,0],[6.74,0.62,0.0,0,0],[6.76,0.62,0.0,0,0],[6.78,0.62,0.0,0,0],[6.8,0.62,0.0,0,0],[6.82,0.62,0.0,0,0],[6.84,0.62,0.0,0,0],[6.86,0.62,0.0,0,0],[6.88,0.62,0.0,0,0],[6.9,0.62,0.0,0,0],[6.92,0.62,0.0,0,0],[6.94,0.62,0.0,0,0],[6.96,0.62,0.0,0,0],[6.98,0.62,0.0,0,0],[7.0,0.62,0.0,0,0],[7.02,0.62,0.0,0,0],[7.04,0.62,0.0,0,0],[7.06,0.62,0.0,0,0],[7.08,0.62,0.0,0,0],[7.1,0.62,0.0,0,0],[7.12,0.62,0.0,0,0],[7.14,0.62,0.0,0,0],[7.16,0.62,0.0,0,0],[7.18,0.62,0.0,0,0],[7.2,0.62,0.0,0,0],[7.22,0.62,0.0,0,0],[7.24,0.62,0.0,0,0],[7.26,0.62,0.0,0,0],[7.28,0.62,0.0,0,0],[7.3,0.62,0.0,0,0],[7.32,0.62,0.0,0,0],[7.34,0.62,0.0,0,0],[7.36,0.62,0.0,0,0],[7.38,0.62,0.0,0,0],[7.4,0.62,0.0,0,0],[7.42,0.62,0.0,0,0],[7.44,0.62,0.0,0,0],[7.46,0.62,0.0,0,0],[7.48,0.62,0.0,0,0],[7.5,0.62,0.0,0,0],[7.52,0.62,0.0,0,0],[7.54,0.62,0.0,0,0],[7.56,0.62,0.0,0,0],[7.58,0.62,0.0,0,0],[7.6,0.62,0.0,0,0],[7.62,0.62,0.0,0,0],[7.64,0.62,0.0,0,0],[7.66,0.62,0.0,0,0],[7.68,0.62,0.0,0,0],[7.7,0.62,0.0,0,0],[7.72,0.62,0.0,0,0],[7.74,0.62,0.0,0,0],[7.76,0.62,0.0,0,0],[7.78,0.62,0.0,0,0],[7.8,0.62,0.0,0,0],[7.82,0.62,0.0,0,0],[7.84,0.62,0.0,0,0],[7.86,0.62,0.0,0,0],[7.88,0.62,0.0,0,0],[7.9,0.62,0.0,0,0],[7.92,0.62,0.0,0,0],[7.94,0.62,0.0,0,0],[7.96,0.62,0.0,0,0],[7.98,0.62,0.0,0,0],[8.0,0.62,0.0,0,0],[8.02,0.62,0.0,0,0],[8.04,0.62,0.0,0,0],[8.06,0.62,0.0,0,0],[8.08,0.62,0.0,0,0],[8.1,0.62,0.0,0,0],[8.12,0.62,0.0,0,0],[8.14,0.62,0.0,0,0],[8.16,0.62,0.0,0,0],[8.18,0.62,0.0,0,0],[8.2,0.62,0.0,0,0],[8.22,0.62,0.0,0,0],[8.24,0.62,0.0,0,0],[8.26,0.62,0.0,0,0],[8.28,0.62,0.0,0,0],[8.3,0.62,0.0,0,0],[8.32,0.62,0.0,0,0],[8.34,0.62,0.0,0,0],[8.36,0.62,0.0,0,0],[8.38,0.62,0.0,0,0],[8.4,0.62,0.0,0,0],[8.42,0.62,0.0,0,0],[8.44,0.62,0.0,0,0],[8.46,0.62,0.0,0,0],[8.48,0.62,0.0,0,0],[8.5,0.62,0.0,0,0],[8.52,0.62,0.0,0,0],[8.54,0.62,0.0,0,0],[8.56,0.62,0.0,0,0],[8.58,0.62,0.0,0,0],[8.6,0.62,0.0,0,0],[8.62,0.62,0.0,0,0],[8.64,0.62,0.0,0,0],[8.66,0.62,0.0,0,0],[8.68,0.62,0.0,0,0],[8.7,0.62,0.0,0,0],[8.72,0.62,0.0,0,0],[8.74,0.62,0.0,0,0],[8.76,0.62,0.0,0,0],[8.78,0.62,0.0,0,0],[8.8,0.62,0.0,0,0],[8.82,0.62,0.0,0,0],[8.84,0.62,0.0,0,0],[8.86,0.62,0.0,0,0],[8.88,0.62,0.0,0,0],[8.9,0.62,0.0,0,0],[8.92,0.62,0.0,0,0],[8.94,0.62,0.0,0,0],[8.96,0.62,0.0,0,0],[8.98,0.62,0.0,0,0],[9.0,0.62,0.0,0,0],[9.02,0.62,0.0,0,0],[9.04,0.62,0.0,0,0],[9.06,0.62,0.0,0,0],[9.08,0.62,0.0,0,0],[9.1,0.62,0.0,0,0],[9.12,0.62,0.0,0,0],[9.14,0.62,0.0,0,0],[9.16,0.62,0.0,0,0],[9.18,0.62,0.0,0,0],[9.2,0.62,0.0,0,0],[9.22,0.62,0.0,0,0],[9.24,0.62,0.0,0,0],[9.26,0.62,0.0,0,0],[9.28,0.62,0.0,0,0],[9.3,0.62,0.0,0,0],[9.32,0.62,0.0,0,0],[9.34,0.62,0.0,0,0],[9.36,0.62,0.0,0,0],[9.38,0.62,0.0,0,0],[9.4,0.62,0.0,0,0],[9.42,0.62,0.0,0,0],[9.44,0.62,0.0,0,0],[9.46,0.62,0.0,0,0],[9.48,0.62,0.0,0,0],[9.5,0.62,0.0,0,0],[9.52,0.62,0.0,0,0],[9.54,0.62,0.0,0,0],[9.56,0.62,0.0,0,0],[9.58,0.62,0.0,0,0],[9.6,0.62,0.0,0,0],[9.62,0.62,0.0,0,0],[9.64,0.62,0.0,0,0],[9.66,0.62,0.0,0,0],[9.68,0.62,0.0,0,0],[9.7,0.62,0.0,0,0],[9.72,0.62,0.0,0,0],[9.74,0.62,0.0,0,0],[9.76,0.62,0.0,0,0],[9.78,0.62,0.0,0,0],[9.8,0.62,0.0,0,0],[9.82,0.62,0.0,0,0],[9.84,0.62,0.0,0,0],[9.86,0.62,0.0,0,0],[9.88,0.62,0.0,0,0],[9.9,0.62,0.0,0,0],[9.92,0.62,0.0,0,0],[9.94,0.62,0.0,0,0],[9.96,0.62,0.0,0,0],[9.98,0.62,0.0,0,0],[10.0,0.62,0.0,0,0]],"early_release":true}]}
+    </script>
+    <script>
+      // Local static servers may omit HTTP byte ranges. A small local blob also permits accurate scrubbing there.
+async function loadMovie(video, name) {
+  const url = "episodes/" + name + ".mp4";
+  if (location.protocol === "file:") {
+    video.src = url;
+    return;
+  }
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw Error(response.statusText);
+    const blob = await response.blob();
+    if (!video.isConnected) return;
+    const source = URL.createObjectURL(blob);
+    video.src = source;
+    video.dataset.sourceUrl = source;
+  } catch {
+    video.src = url;
+  }
+}
+
+"use strict";
+const book = JSON.parse(document.querySelector("#research").textContent);
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  return node;
+};
+const rowById = new Map(book.rows.map((t) => [t.id, t]));
+const base = location.protocol === "file:" ? "explorer.html" : "lab.html";
+document
+  .querySelectorAll("a.full")
+  .forEach((a) => a.setAttribute("href", a.getAttribute("href").replace("lab.html", base)));
+function showScores() {
+  const query = $("score-query").value.trim().toLowerCase();
+  const rows = book.rows.filter(r => [r.title, r.scene, r.object, r.id].join(" ").toLowerCase().includes(query));
+  $("atlas-results").replaceChildren(...rows.map(r => {
+    const tr = el("tr"), title = el("th");
+    title.scope = "row";
+    title.textContent = r.title;
+    tr.append(title);
+    for (const hand of [2,3,4]) {
+      const cell = el("td"), a = el("a");
+      const [wins, total, resets] = book.atlas[r.id][hand];
+      a.textContent = wins + " / " + total;
+      a.href = "index.html#task=" + r.id + "&hand=" + hand + "&view=live";
+      a.setAttribute("aria-label", r.title + ", " + hand + " digits, " + wins + " of " + total + " successful");
+      cell.append(a);
+      if (resets && resets < total) {
+        const note = el("small");
+        note.textContent = " (" + resets + ")";
+        note.title = resets + " distinct initial states";
+        cell.append(note);
+      }
+      tr.append(cell);
+    }
+    return tr;
+  }));
+  $("score-count").textContent = rows.length + " of " + book.rows.length + " tasks";
+}
+const requested = rowById.get(new URLSearchParams(location.hash.slice(1)).get("task"));
+if (requested) $("score-query").value = requested.title;
+$("score-query").oninput = showScores;
+showScores();
+for (const run of [book.films.cabinet_swing_shut, ...Object.values(book.agents)]) {
+  const key = run.task;
+  const tr = el("tr"),
+    row = rowById.get(key),
+    a = el("a");
+  a.textContent = row.title;
+  a.href = "index.html#task=" + key + "&hand=" + run.digits;
+
+  const title = el("td");
+  title.append(a);
+  if (run.miss) {
+    const miss = el("a");
+    miss.textContent = "Failed trial ↗";
+    miss.href = "episodes/" + run.miss + ".mp4";
+    title.append(document.createElement("br"), miss);
+  }
+  tr.append(title);
+  for (const label of [
+    "Thumb + " + (run.digits - 1),
+    run.samples[0][1].toFixed(1) + run.unit + " → " + run.samples.at(-1)[1].toFixed(1) + run.unit,
+    run.samples.at(-1)[0].toFixed(2) + " s",
+    "25 / 25 · success",
+    run.trials ? run.successes + " / " + run.trials : "—",
+  ]) {
+    const td = el("td");
+    td.textContent = label;
+    tr.append(td);
+  }
+  $("cabinet-results").append(tr);
+}
+
+for (const run of Object.values(book.sticks)) {
+  const tr = el("tr"), td = el("td"), link = el("a");
+  link.textContent = "Thumb + " + (run.digits - 1);
+  link.href = "index.html#task=chopstick_lift&hand=" + run.digits;
+  td.append(link);
+  tr.append(td);
+  for (const value of [run.peak_gripped_lift_mm.toFixed(1) + " mm", run.best_hold + " / 25", run.result, run.successes + " / " + run.trials]) {
+    const cell = el("td");
+    cell.textContent = value;
+    tr.append(cell);
+  }
+  $("stick-results").append(tr);
+}
+
+const svgNS = "http://www.w3.org/2000/svg";
+function svgNode(tag, attrs) {
+  const n = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+}
+const endTime = Math.max(...book.trials.map((t) => t.samples.at(-1)[0]));
+const clock = $("clock");
+clock.max = endTime;
+let now = endTime,
+  playing = false,
+  start = 0,
+  frame = 0;
+const trials = book.trials.map((t, i) => {
+  const box = el("figure", "trial");
+  const h = el("h4");
+  h.textContent = t.outcome === "success" ? "Successful hold" : "Early release";
+  const seed = el("small");
+  seed.textContent = "Seed " + t.seed;
+  h.append(seed);
+  const video = el("video");
+  video.poster = "episodes/" + t.name + ".webp";
+  video.preload = "metadata";
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute("aria-label", h.textContent);
+  const plot = svgNode("svg", {
+    class: "plot",
+    viewBox: "0 0 500 65",
+    preserveAspectRatio: "none",
+    role: "img",
+    "aria-label": "Episode score over time; dotted line is the qualifying threshold.",
+  });
+  const y = (v) => 55 - 47 * v;
+  const x = (s) => (s / endTime) * 500;
+  const trace = t.samples
+    .map(([s, , v], k) => (k ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(2))
+    .join(" ");
+  plot.append(
+    svgNode("line", {
+      x1: 0,
+      x2: 500,
+      y1: y(0.999),
+      y2: y(0.999),
+      stroke: "#888",
+      "stroke-dasharray": "5 3",
+    }),
+    svgNode("path", { d: trace, fill: "none", stroke: i ? "#876332" : "#862039", "stroke-width": 2.5 }),
+  );
+  const cursor = svgNode("line", { y1: 0, y2: 61, stroke: "#3c3833", "stroke-width": 1.5 });
+  plot.append(cursor);
+  plot.onclick = (e) => {
+    const rect = plot.getBoundingClientRect();
+    pause();
+    update(((e.clientX - rect.left) / rect.width) * endTime, true);
+  };
+  const metrics = el("div", "metrics");
+  metrics.setAttribute("aria-label", "Recorded measurements");
+  const hold = el("progress");
+  hold.max = 25;
+  hold.value = 0;
+  hold.setAttribute("aria-label", "Continuous qualifying hold out of 25 samples");
+  box.append(h, video, plot, metrics, hold);
+  $("trials").append(box);
+  loadMovie(video, t.name);
+  return { ...t, video, cursor, metrics, hold };
+});
+function update(t, seek) {
+  now = Math.max(0, Math.min(endTime, t));
+  clock.value = now;
+  $("clock-value").value = now.toFixed(2) + " s";
+  for (const b of trials) {
+    const t = Math.min(now, b.samples.at(-1)[0]);
+    const [, stroke, score, streak, contacts] = b.samples[Math.min(Math.round(t * 50), b.samples.length - 1)];
+    b.hold.value = streak;
+    b.metrics.textContent =
+      "Stroke " +
+      stroke.toFixed(2) +
+      " mm   ·   Score " +
+      score.toFixed(4) +
+      "   ·   Hold " +
+      streak +
+      "/25   ·   Loaded digits " +
+      contacts;
+    b.cursor.setAttribute("x1", (t / endTime) * 500);
+    b.cursor.setAttribute("x2", (t / endTime) * 500);
+    if (b.video.readyState >= 1 && (seek || Math.abs(b.video.currentTime - t) > 0.19))
+      b.video.currentTime = t;
+    if (playing && now >= b.samples.at(-1)[0]) b.video.pause();
+  }
+}
+function pause() {
+  playing = false;
+  cancelAnimationFrame(frame);
+  trials.forEach((t) => t.video.pause());
+  $("play-trials").textContent = now >= endTime ? "Replay together" : "Play both";
+}
+function tick(time) {
+  if (!playing) return;
+  update((time - start) / 1000, false);
+  if (now >= endTime) {
+    pause();
+    return;
+  }
+  frame = requestAnimationFrame(tick);
+}
+$("play-trials").onclick = () => {
+  if (playing) {
+    pause();
+    return;
+  }
+  if (now >= endTime) update(0, true);
+  playing = true;
+  start = performance.now() - now * 1000;
+  trials.forEach((b) => {
+    if (now < b.samples.at(-1)[0]) b.video.play().catch(() => {});
+  });
+  $("play-trials").textContent = "Pause both";
+  frame = requestAnimationFrame(tick);
+};
+clock.oninput = (e) => {
+  pause();
+  update(+e.target.value, true);
+};
+$("first-contact").onclick = () => {
+  pause();
+  update(Math.min(...trials.map((b) => b.samples.find((s) => s[4] > 0)[0])), true);
+};
+$("near-miss").onclick = () => {
+  pause();
+  const fail = trials.find((b) => b.outcome !== "success");
+  const best = fail.samples.reduce((a, b) => (b[3] > a[3] ? b : a));
+  update(best[0], true);
+};
+$("final-state").onclick = () => {
+  pause();
+  update(endTime, true);
+  $("play-trials").textContent = "Replay together";
+};
+for (const b of trials) b.video.onloadedmetadata = () => update(now, true);
+const full = trials.find((b) => b.outcome === "success");
+const cut = trials.find((b) => b.early_release);
+$("trial-caption").textContent =
+  "Same hand, bottle and starting pose (seed " +
+  full.seed +
+  "). The full press reaches 25 consecutive qualifying samples at " +
+  full.samples.at(-1)[0].toFixed(2) +
+  " s. The comparison controller withdraws after 15 samples (0.30 s). Its longest measured streak is " +
+  Math.max(...cut.samples.map((s) => s[3])) +
+  " of 25.";
+window.addEventListener("pagehide", pause);
+update(endTime, true);
+
+    </script>
+  </body>
+</html>
